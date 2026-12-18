@@ -135,3 +135,9 @@ Os textos ficam no `index.html`, na parte `<section class="sec historia" id="his
 - A cliente digita o **CEP** e rua, bairro, cidade e estado aparecem sozinhos (serviço gratuito ViaCEP). Ela completa número e complemento. CPF é opcional e é conferido antes de enviar.
 - **"Lembrar meus dados neste aparelho"**: na próxima compra tudo já vem preenchido. O CPF nunca fica guardado no aparelho. Há um botão para apagar os dados.
 - No painel, cada pedido com entrega tem o botão **"Copiar para a etiqueta"** (nome, endereço, CEP e CPF prontos para colar). A planilha CSV agora traz endereço e observações.
+
+## Notinha e Declaração dos Correios
+
+- Aba **Notinha** do painel: nome, razão social, CNPJ, endereço, política de troca e mensagem. Preencha uma vez e salve (rode antes o arquivo `supabase/4-dados-da-notinha.sql`, já rodado em 18/12/2026).
+- Em **Vendas**, cada pedido tem **🧾 Imprimir notinha** (recibo para ir dentro do pacote) e, se for pelos Correios, **📄 Declaração dos Correios** (já preenchida, é só imprimir, pesar e assinar). Os dois abrem uma página com o botão "Imprimir ou salvar PDF".
+- A notinha é um recibo de venda, não é nota fiscal.

@@ -86,3 +86,10 @@
   .janela-corpo{flex:1}
   .duas{grid-template-columns:1fr}
 }
+
+/* Notinha */
+.form-loja{max-width:640px}
+.dupla3{display:grid;grid-template-columns:1fr 80px 140px;gap:10px}
+@media (max-width:560px){.dupla3{grid-template-columns:1fr 80px}.dupla3>div:last-child{grid-column:1/-1}}
+.ped .acoes-ped{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.ped .acoes-ped .mini{min-height:40px;font-size:14px}

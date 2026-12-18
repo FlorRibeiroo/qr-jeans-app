@@ -5,7 +5,7 @@
   const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2400); };
-  const telas = ['semBanco', 'telaEntrar', 'telaNovaSenha', 'telaPecas', 'telaVendas'];
+  const telas = ['semBanco', 'telaEntrar', 'telaNovaSenha', 'telaPecas', 'telaVendas', 'telaLoja'];
   const mostra = id => telas.forEach(t => $(t).hidden = t !== id);
   const fotoUrl = f => /^https?:/.test(f) ? f : (/\//.test(f) ? f : 'img/produtos/' + f);
   const paraNumero = t => { const s = String(t || '').trim().replace(/[R$\s.]/g, '').replace(',', '.'); return s === '' ? null : Number(s); };
@@ -92,7 +92,7 @@
   /* ---------- Abas ---------- */
   const vaiPara = aba => {
     $('abas').querySelectorAll('button').forEach(b => b.dataset.aba === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-    if (aba === 'pecas') { mostra('telaPecas'); carregaPecas(); } else { mostra('telaVendas'); carregaVendas(); }
+    if (aba === 'pecas') { mostra('telaPecas'); carregaPecas(); } else if (aba === 'loja') { mostra('telaLoja'); carregaConfig(); } else { mostra('telaVendas'); carregaVendas(); }
   };
   $('abas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) vaiPara(b.dataset.aba); });
 
@@ -266,7 +266,11 @@
           <div class="quando">${new Date(p.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${esc(p.pagamento)}${p.entrega ? ' · ' + esc(p.entrega) : ''}</div></div>
         <div class="val">${brl(p.total)}</div>
         <div class="itens">${(p.itens || []).map(i => `${Number(i.q) || 1}x ${esc(i.nome || i.id)}${i.preco == null && p.origem === 'app' ? ' (preço a confirmar)' : ''}`).join(' · ')}</div>
-        ${p.cep || p.endereco ? `<div class="det" style="grid-column:1/-1">📦 ${esc(p.endereco)} · CEP ${esc(p.cep)} <button type="button" class="mini" data-etiqueta="${p.id}">Copiar para a etiqueta</button></div>` : ''}
+        ${p.cep || p.endereco ? `<div class="det" style="grid-column:1/-1">📦 ${esc(p.endereco)} · CEP ${esc(p.cep)}</div>` : ''}
+        <div class="acoes-ped">
+          <button type="button" class="mini" data-nota="${p.id}">🧾 Imprimir notinha</button>
+          ${p.cep || p.endereco ? `<button type="button" class="mini" data-declara="${p.id}">📄 Declaração dos Correios</button><button type="button" class="mini" data-etiqueta="${p.id}">📋 Copiar para a etiqueta</button>` : ''}
+        </div>
         ${p.observacoes ? `<div class="det" style="grid-column:1/-1">Obs.: ${esc(p.observacoes)}</div>` : ''}
         <select data-ped="${p.id}" aria-label="Situação do pedido">
           ${[['novo', 'Novo · esperando pagamento'], ['pago', 'Pago'], ['enviado', 'Enviado'], ['entregue', 'Entregue'], ['cancelado', 'Cancelado']].map(([v, t]) => `<option value="${v}"${p.status === v ? ' selected' : ''}>${t}</option>`).join('')}
@@ -275,6 +279,8 @@
   };
   $('mes').addEventListener('change', carregaVendas);
   $('listaPedidos').addEventListener('click', async e => {
+    const n = e.target.closest('[data-nota],[data-declara]');
+    if (n) { const p = pedidosMes.find(x => x.id === (n.dataset.nota || n.dataset.declara)); imprime(p, n.dataset.nota ? 'nota' : 'declaracao'); return; }
     const b = e.target.closest('[data-etiqueta]'); if (!b) return;
     const p = pedidosMes.find(x => x.id === b.dataset.etiqueta);
     const texto = `${p.cliente}\n${String(p.endereco).split(' · CPF ')[0].replace(/ · /g, '\n')}\nCEP ${p.cep}${String(p.endereco).includes(' · CPF ') ? '\nCPF ' + String(p.endereco).split(' · CPF ')[1] : ''}`;
@@ -293,6 +299,106 @@
     try { await api('/rest/v1/pedidos?id=eq.' + p.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(muda) }); Object.assign(p, muda); desenhaVendas(); toast('Pedido atualizado'); carregaVendas(); }
     catch (err) { toast(err.message); s.value = p.status; }
   });
+
+
+  /* ---------- Dados da notinha (tabela loja_config) ---------- */
+  const PADRAO = {
+    nome: 'Espaço QR Jeans', razao: 'Josemar Francisco Ribeiro - ME (QR Jeans & Confecções)', doc: '32.931.208/0001-10', end: '', cidade: 'Jaboatão dos Guararapes', uf: 'PE', cep: '54250-580', fone: '(81) 99671-1932',
+    troca: 'Envios pelos Correios não têm troca por tamanho ou modelo. Se você se arrepender da compra, tem até 7 dias corridos depois de receber para desistir (art. 49 do Código de Defesa do Consumidor): avise a gente pelo WhatsApp e leve a peça a uma agência dos Correios para postar a devolução dentro desse prazo, sem uso, com etiqueta e na embalagem original. Assim que a peça chegar, devolvemos o valor pago e o custo do envio da devolução. Se a peça tiver algum defeito, fale com a gente pelo WhatsApp em até 90 dias.',
+    msg: 'Gratidão por escolher a QR! Que esta peça esteja com você nos seus momentos especiais e traga todo o seu brilho. Poste sua foto e marque @qrjeans. 💛',
+  };
+  const CFG = { nome: 'cNome', razao: 'cRazao', doc: 'cDoc', end: 'cEnd', cidade: 'cCidade', uf: 'cUf', cep: 'cCep', fone: 'cFone', troca: 'cTroca', msg: 'cMsg' };
+  let config = { ...PADRAO };
+  const leConfig = async () => {
+    try { (await api('/rest/v1/loja_config?select=chave,valor')).forEach(r => { if (r.valor !== '') config[r.chave] = r.valor; }); } catch (e) { /* usa o padrão */ }
+    return config;
+  };
+  const carregaConfig = async () => {
+    await leConfig();
+    Object.entries(CFG).forEach(([k, id]) => $(id).value = config[k] || '');
+  };
+  $('formLoja').addEventListener('submit', async e => {
+    e.preventDefault();
+    const linhas = Object.entries(CFG).map(([k, id]) => ({ chave: k, valor: $(id).value.trim() }));
+    try {
+      await api('/rest/v1/loja_config', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(linhas) });
+      linhas.forEach(l => config[l.chave] = l.valor || PADRAO[l.chave]);
+      $('msgLoja').className = 'msg ok'; $('msgLoja').textContent = 'Dados salvos!';
+    } catch (err) { $('msgLoja').className = 'msg'; $('msgLoja').textContent = err.message; }
+  });
+
+  /* ---------- Notinha e Declaração de Conteúdo (para imprimir ou salvar em PDF) ---------- */
+  const imprime = async (p, tipo) => {
+    const janela = window.open('', '_blank');
+    if (!janela) { toast('Libere as janelas (pop-ups) deste site para imprimir.'); return; }
+    janela.document.write('<p style="font-family:sans-serif;padding:20px">Preparando…</p>');
+    await leConfig();
+    const c = config;
+    const num = p.numero ? String(p.numero).padStart(4, '0') : p.id.slice(0, 6).toUpperCase();
+    const data = new Date(p.criado_em).toLocaleDateString('pt-BR');
+    const itens = (p.itens || []).map(i => ({ nome: i.nome || i.id, q: Number(i.q) || 1, preco: i.preco }));
+    const soma = itens.reduce((a, i) => a + (i.preco != null ? i.preco * i.q : 0), 0);
+    const totalPecas = Number(p.total) || soma;
+    const frete = Number(p.frete) || 0;
+    const [endSemCpf, cpf] = String(p.endereco || '').split(' · CPF ');
+    const lojaEnd = [c.end, [c.cidade, c.uf].filter(Boolean).join('/'), c.cep && 'CEP ' + c.cep].filter(Boolean).join(' · ');
+    const docTxt = c.doc ? (c.doc.replace(/\D/g, '').length > 11 ? 'CNPJ ' : 'CPF ') + c.doc.replace(/^(CNPJ|CPF)\s*/i, '') : '';
+    const falta = v => v ? esc(v) : '<span class="falta">preencher na aba Notinha</span>';
+    const base = location.href.replace(/admin\.html.*$/, '');
+    const css = `
+      *{box-sizing:border-box} body{font:14px/1.5 Jost,Arial,sans-serif;color:#171717;margin:0;background:#eee}
+      .folha{background:#fff;width:190mm;min-height:120mm;margin:10mm auto;padding:12mm;border-radius:4px}
+      .topo{display:flex;align-items:center;gap:14px;border-bottom:3px solid #b08a3e;padding-bottom:10px;margin-bottom:14px}
+      .topo img{width:58px;height:58px} .topo h1{font:800 22px Montserrat,Arial,sans-serif;margin:0} .topo p{margin:0;color:#5f5a52;font-size:12px}
+      .num{margin-left:auto;text-align:right;font-size:12px;color:#5f5a52} .num b{display:block;font:800 18px Montserrat,Arial;color:#171717}
+      h2{font:700 13px Montserrat,Arial;text-transform:uppercase;letter-spacing:.04em;color:#b08a3e;margin:16px 0 6px}
+      table{width:100%;border-collapse:collapse} th,td{padding:7px 6px;border-bottom:1px solid #e6e0d5;text-align:left;vertical-align:top} th{font-size:12px;color:#5f5a52} td.v,th.v{text-align:right;white-space:nowrap}
+      .tot td{font-weight:700;border-bottom:0} .tot.final td{font:800 16px Montserrat,Arial;border-top:2px solid #171717}
+      .caixa{border:1px solid #e6e0d5;border-radius:8px;padding:10px 12px;margin-top:8px;text-align:justify}
+      .msg{background:#f7f4ee;border-left:4px solid #b08a3e;padding:12px 14px;margin-top:16px;font-size:15px}
+      .rod{margin-top:16px;font-size:11px;color:#5f5a52;text-align:center}
+      .falta{color:#b3261e;font-style:italic}
+      .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duas .caixa{margin:0}
+      .ass{margin-top:40px;display:flex;justify-content:space-between;gap:30px} .ass div{flex:1;border-top:1px solid #171717;padding-top:4px;text-align:center;font-size:12px}
+      .bt{position:fixed;top:12px;right:12px;font:600 15px Arial;padding:12px 20px;border-radius:999px;border:0;background:#b08a3e;color:#fff;cursor:pointer}
+      @media print{body{background:#fff}.folha{margin:0;width:auto;border-radius:0}.bt{display:none}@page{margin:10mm}}`;
+    const topo = titulo => `<div class="topo"><img src="${base}img/logo.png" alt=""><div><h1>${esc(c.nome)}</h1><p>${c.razao ? esc(c.razao) + (docTxt ? ' · ' + esc(docTxt) : '') + '<br>' : (docTxt ? esc(docTxt) + '<br>' : '')}${esc(lojaEnd)}${c.fone ? ' · ' + esc(c.fone) : ''}</p></div><div class="num">${titulo}<b>Nº ${num}</b>${data}</div></div>`;
+    let corpo;
+    if (tipo === 'nota') {
+      corpo = `<div class="folha">${topo('Recibo de venda')}
+        <div class="duas"><div class="caixa"><b>Cliente</b><br>${esc(p.cliente || '—')}${cpf ? '<br>CPF ' + esc(cpf) : ''}</div>
+        <div class="caixa"><b>Entrega</b><br>${esc(p.entrega || 'Retirada na loja')}${endSemCpf ? '<br>' + esc(endSemCpf) + (p.cep ? ' · CEP ' + esc(p.cep) : '') : ''}</div></div>
+        <h2>Peças</h2>
+        <table><thead><tr><th>Peça</th><th class="v">Qtd.</th><th class="v">Valor un.</th><th class="v">Subtotal</th></tr></thead><tbody>
+        ${itens.map(i => `<tr><td>${esc(i.nome)}<br><small>Tamanho único (P/M)</small></td><td class="v">${i.q}</td><td class="v">${i.preco != null ? brl(i.preco) : '—'}</td><td class="v">${i.preco != null ? brl(i.preco * i.q) : '—'}</td></tr>`).join('')}
+        <tr class="tot"><td colspan="3">Peças</td><td class="v">${brl(totalPecas)}</td></tr>
+        ${frete ? `<tr class="tot"><td colspan="3">Frete</td><td class="v">${brl(frete)}</td></tr>` : ''}
+        <tr class="tot final"><td colspan="3">Total</td><td class="v">${brl(totalPecas + frete)}</td></tr></tbody></table>
+        <p><b>Pagamento:</b> ${esc(p.pagamento || '—')} · <b>Situação:</b> ${esc({ novo: 'aguardando pagamento', pago: 'pago', enviado: 'pago e enviado', entregue: 'entregue', cancelado: 'cancelado' }[p.status] || p.status)}</p>
+        <h2>Trocas</h2><div class="caixa">${esc(c.troca)}</div>
+        <div class="msg">${esc(c.msg)}</div>
+        <p class="rod">Este documento é um recibo de venda e não substitui a nota fiscal.</p></div>`;
+    } else {
+      corpo = `<div class="folha">
+        <div class="topo"><div><h1>Declaração de Conteúdo</h1><p>Para envio pelos Correios · Pedido nº ${num} · ${data}</p></div></div>
+        <div class="duas">
+          <div class="caixa"><b>REMETENTE</b><br>Nome: ${esc(c.razao || c.nome)}<br>Endereço: ${falta(c.end)}<br>Cidade/UF: ${falta([c.cidade, c.uf].filter(Boolean).join('/'))}<br>CEP: ${falta(c.cep)}<br>CPF/CNPJ: ${falta(c.doc)}</div>
+          <div class="caixa"><b>DESTINATÁRIO</b><br>Nome: ${esc(p.cliente || '')}<br>Endereço: ${esc(endSemCpf || '')}<br>CEP: ${esc(p.cep || '')}<br>CPF/CNPJ: ${cpf ? esc(cpf) : '______________________'}</div>
+        </div>
+        <h2>Identificação dos bens</h2>
+        <table><thead><tr><th>Item</th><th>Conteúdo</th><th class="v">Quant.</th><th class="v">Valor (R$)</th></tr></thead><tbody>
+        ${itens.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.nome)} (peça de vestuário)</td><td class="v">${i.q}</td><td class="v">${i.preco != null ? (i.preco * i.q).toFixed(2).replace('.', ',') : ''}</td></tr>`).join('')}
+        <tr class="tot"><td colspan="2">Totais</td><td class="v">${itens.reduce((a, i) => a + i.q, 0)}</td><td class="v">${totalPecas.toFixed(2).replace('.', ',')}</td></tr>
+        <tr class="tot"><td colspan="3">Peso total (kg)</td><td class="v">________</td></tr></tbody></table>
+        <h2>Declaração</h2>
+        <div class="caixa">Declaro que não me enquadro no conceito de contribuinte previsto no art. 4º da Lei Complementar nº 87/1996, uma vez que não realizo, com habitualidade ou em volume que caracterize intuito comercial, operações de circulação de mercadoria, ainda que se iniciem no exterior, ou estou dispensado da emissão da nota fiscal por força da legislação tributária vigente, responsabilizando-me, nos termos da lei e a quem de direito, por informações inverídicas.</div>
+        <div class="ass"><div>Local e data</div><div>Assinatura do remetente</div></div>
+        <p class="rod">Imprima, assine e cole do lado de fora da embalagem (dentro de um envelope plástico). Confira na agência se a loja pode usar a declaração ou se precisa de nota fiscal.</p></div>`;
+    }
+    janela.document.open();
+    janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tipo === 'nota' ? 'Notinha' : 'Declaração'} ${num} · ${esc(c.nome)}</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Jost:wght@400;600&display=swap" rel="stylesheet"><style>${css}</style></head><body><button class="bt" onclick="print()">🖨️ Imprimir ou salvar PDF</button>${corpo}</body></html>`);
+    janela.document.close();
+  };
 
   // Venda feita na loja física
   $('novaVenda').addEventListener('click', async () => {

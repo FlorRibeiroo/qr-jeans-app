@@ -20,6 +20,7 @@
     <nav class="abas" id="abas" hidden aria-label="Seções do painel">
       <button type="button" data-aba="pecas" aria-current="page">Peças</button>
       <button type="button" data-aba="vendas">Vendas</button>
+      <button type="button" data-aba="loja">Notinha</button>
     </nav>
     <button class="sair" id="sair" type="button" hidden>Sair</button>
   </div>
@@ -73,13 +74,35 @@
     </div>
     <div class="filtro-mes">
       <label for="mes">Mês</label><input id="mes" type="month">
-      <button class="btn claro-btn" id="baixarCsv" type="button">Baixar planilha do mês</button>
+      <button class="btn claro-btn" id="baixarCsv" type="button">📊 Baixar planilha (Excel)</button>
     </div>
     <div class="numeros" id="numeros"></div>
     <h2 class="sub-tit">Pedidos do mês</h2>
     <div class="lista-pedidos" id="listaPedidos"></div>
     <h2 class="sub-tit">Últimos 12 meses</h2>
     <div class="tabela-wrap"><table class="tabela" id="tabelaMeses"><thead><tr><th>Mês</th><th>Vendas pagas</th><th>Peças</th><th>Total</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Dados da notinha -->
+  <section id="telaLoja" hidden>
+    <div class="cab"><h1>Dados da notinha</h1></div>
+    <p class="dica">Preencha uma vez. Esses dados aparecem na notinha que vai dentro do pacote e na Declaração de Conteúdo dos Correios.</p>
+    <form id="formLoja" class="cartao form-loja">
+      <label for="cNome">Nome da loja na notinha</label><input id="cNome" placeholder="Espaço QR Jeans">
+      <label for="cRazao">Razão social (nome no CNPJ)</label><input id="cRazao">
+      <label for="cDoc">CNPJ ou CPF da loja</label><input id="cDoc" placeholder="00.000.000/0001-00">
+      <label for="cEnd">Endereço da loja (rua, número, bairro)</label><input id="cEnd">
+      <div class="dupla3">
+        <div><label for="cCidade">Cidade</label><input id="cCidade" placeholder="Recife"></div>
+        <div><label for="cUf">UF</label><input id="cUf" maxlength="2" placeholder="PE"></div>
+        <div><label for="cCep">CEP</label><input id="cCep" inputmode="numeric" placeholder="54250-580"></div>
+      </div>
+      <label for="cFone">Telefone / WhatsApp</label><input id="cFone" placeholder="(81) 99671-1932">
+      <label for="cTroca">Política de troca</label><textarea id="cTroca" rows="4"></textarea>
+      <label for="cMsg">Mensagem para a cliente</label><textarea id="cMsg" rows="3"></textarea>
+      <button class="btn dourado cheio" type="submit">Salvar dados</button>
+      <p class="msg" id="msgLoja" role="status"></p>
+    </form>
   </section>
 </main>
 

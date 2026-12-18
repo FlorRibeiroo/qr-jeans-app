@@ -283,3 +283,6 @@ html.alto-contraste .hero h1 em{color:#ffeb3b !important;-webkit-text-fill-color
 .privacidade{line-height:1.5}
 .link-bt{background:none;border:0;padding:0;font:inherit;color:var(--dourado);text-decoration:underline;cursor:pointer}
 .sacola input:focus,.sacola select:focus,.sacola textarea:focus{border-color:var(--dourado);outline:none;box-shadow:0 0 0 3px rgba(176,138,62,.25)}
+.trocas{margin-top:26px;border:1px solid var(--linha);border-radius:var(--raio);padding:4px 18px;background:var(--creme)}
+.trocas summary{cursor:pointer;font:700 17px Montserrat,sans-serif;padding:14px 0;min-height:48px}
+.trocas p{margin:0 0 16px;color:var(--suave);text-align:justify;hyphens:auto}
