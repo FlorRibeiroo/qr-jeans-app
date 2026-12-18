@@ -14,7 +14,7 @@
 
   /* ---------- Textos da loja ---------- */
   document.querySelectorAll('.js-wa').forEach(a => a.href = zap('Olá, QR Jeans! Vim pelo app.'));
-  $('frase').textContent = LOJA.frase;
+  { const [a, ...b] = LOJA.frase.split('. '); $('frase').innerHTML = b.length ? `${esc(a)}. <em>${esc(b.join('. '))}</em>` : esc(LOJA.frase); }
   $('zapTexto').textContent = LOJA.whatsappTexto;
   $('igTexto').textContent = '@' + LOJA.instagram;
   $('igLink').href = 'https://www.instagram.com/' + LOJA.instagram + '/';
@@ -42,7 +42,7 @@
           ${p.videos && p.videos.length ? '<span class="play">▶ Vídeo</span>' : ''}
           ${p.esgotado ? '<span class="esg">Esgotado</span>' : ''}
         </div>
-        <div class="tx"><h3>${esc(p.nome)}</h3>${precoHTML(p)}</div>
+        <div class="tx"><h3>${esc(p.nome)}</h3>${precoHTML(p)}<span class="ver">Ver peça →</span></div>
       </button>`).join('');
   };
   $('filtros').addEventListener('click', e => {
