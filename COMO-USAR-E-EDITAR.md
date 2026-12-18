@@ -50,7 +50,7 @@ O painel usa o **Supabase**, um serviço com plano gratuito que guarda as peças
 1. Entre em **supabase.com**, clique em **Start your project** e entre com o seu GitHub.
 2. Clique em **New project**. Nome: `qr-jeans`. Crie uma senha do banco e guarde-a. Região: **South America (São Paulo)**. Clique em **Create new project** e espere uns 2 minutos.
 3. No menu da esquerda, abra o **SQL Editor**. Clique em **New query**, cole todo o conteúdo do arquivo `supabase/1-banco-de-dados.sql` e clique em **Run**. Depois faça o mesmo com `supabase/2-pecas-atuais.sql`, que copia as peças que já estão no app.
-4. Em **Authentication → Users**, clique em **Add user → Create new user**. Coloque o e-mail e uma senha da sua mãe e marque **Auto Confirm User**.
+4. Em **Authentication → Sign In / Providers**, confira se **Email** está ligado (ele já vem ligado). É ele que permite entrar com e-mail e senha. Depois, em **Authentication → Users**, clique em **Add user → Create new user**. Coloque o e-mail e uma senha da sua mãe e marque **Auto Confirm User**.
 5. Volte ao **SQL Editor**, cole o arquivo `supabase/3-dar-acesso-ao-painel.sql`, troque o e-mail de exemplo pelo e-mail dela e clique em **Run**. Repita esse passo com o seu e-mail se você também quiser acesso.
 6. Em **Authentication → Sign In / Providers** (ou Settings), **desligue** a opção **Allow new users to sign up**. Assim ninguém cria conta sozinho.
 7. Em **Authentication → URL Configuration**, coloque em **Site URL**: `https://florribeiroo.github.io/qr-jeans-app/admin.html`. Isso faz o "Esqueci minha senha" funcionar.
