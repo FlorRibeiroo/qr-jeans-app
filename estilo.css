@@ -312,3 +312,14 @@ html.alto-contraste .hero h1 em{color:#ffeb3b !important;-webkit-text-fill-color
 /* Todos os parágrafos justificados (pedido da loja) */
 main p,dialog p,.lead,.sub,.nota,.aviso li,.trocas p,.av blockquote{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .faca-parte p,.av-vazio,.cep-loja,.preco,.tam,.selo-ficha,.kick{text-align:inherit}
+
+/* Títulos e textos na mesma largura (coluna de leitura harmoniosa) */
+:root{--coluna:860px}
+.historia .kick,.historia h2,.hist-tx,.bencao,.depoimento,.linha-tempo,.faca-parte{max-width:var(--coluna)}
+.hist-tx{max-width:var(--coluna)}
+.historia h2{font-size:clamp(28px,4.2vw,48px)}
+.bencao{max-width:var(--coluna)}
+.hero-txt{max-width:560px}
+.hero .lead{max-width:none}
+.sec h2+.sub,.cab-av .sub{max-width:var(--coluna)}
+.mvv-caixa h3{margin-bottom:12px}
