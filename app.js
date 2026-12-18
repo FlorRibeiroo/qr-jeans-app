@@ -5,8 +5,11 @@
   const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const zap = texto => 'https://wa.me/' + LOJA.whatsapp + (texto ? '?text=' + encodeURIComponent(texto) : '');
-  const foto = f => 'img/produtos/' + f;
-  const pecas = PRODUTOS.filter(p => !p.oculto);
+  // As fotos e vídeos podem ser um caminho do próprio site ou um link (fotos subidas pelo painel).
+  const foto = f => f;
+  const capa = v => v.replace(/\.mp4$/i, '.jpg');
+  const doArquivo = PRODUTOS.map(p => ({ ...p, fotos: p.fotos.map(f => /^https?:|\//.test(f) ? f : 'img/produtos/' + f), videos: (p.videos || []).map(v => /^https?:|\//.test(v) ? v : 'videos/' + v) }));
+  let pecas = doArquivo.filter(p => !p.oculto);
   const acha = id => pecas.find(p => p.id === id);
 
   /* ---------- Textos da loja ---------- */
@@ -22,7 +25,7 @@
   const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2000); };
 
   /* ---------- Vitrine ---------- */
-  const cats = ['Todas', ...new Set(pecas.map(p => p.categoria))];
+  let cats = ['Todas', ...new Set(pecas.map(p => p.categoria))];
   let catAtual = 'Todas';
   const precoHTML = p => p.preco == null
     ? '<span class="vl consulte">Consulte o preço</span>'
@@ -63,7 +66,7 @@
     pecaAberta = p;
     const midias = [
       ...p.fotos.map(f => `<img src="${foto(f)}" alt="${esc(p.nome)}">`),
-      ...(p.videos || []).map(v => `<video src="videos/${v}" poster="videos/${v.replace('.mp4', '.jpg')}" controls playsinline preload="none"></video>`),
+      ...(p.videos || []).map(v => `<video src="${v}" poster="${capa(v)}" controls playsinline preload="none"></video>`),
     ];
     $('galeria').innerHTML = midias.join('');
     $('galeria').scrollLeft = 0;
@@ -75,7 +78,7 @@
     $('fichaDesc').textContent = p.descricao;
     const mini = midias.length > 1 ? `<div class="miniaturas">${[
       ...p.fotos.map((f, i) => `<button type="button" data-ir="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${foto(f)}" alt=""></button>`),
-      ...(p.videos || []).map((v, i) => `<button type="button" class="v" data-ir="${p.fotos.length + i}" aria-label="Vídeo ${i + 1}"><img src="videos/${v.replace('.mp4', '.jpg')}" alt=""></button>`),
+      ...(p.videos || []).map((v, i) => `<button type="button" class="v" data-ir="${p.fotos.length + i}" aria-label="Vídeo ${i + 1}"><img src="${capa(v)}" alt=""></button>`),
     ].join('')}</div>` : '';
     const pergunta = zap(`Olá, QR Jeans! Tenho interesse no ${p.nome}. ${p.preco == null ? 'Qual o valor?' : 'Ainda tem disponível?'}`);
     $('fichaAcoes').innerHTML = mini + (p.esgotado
@@ -207,6 +210,7 @@
       'Pagamento: ' + $('pag').value + (($('pag').value === 'Pix' && temPix()) || ($('pag').value.startsWith('Cartão') && !$('linkCartao').hidden) ? ' (vou enviar o comprovante)' : ''),
       $('obs').value.trim() ? 'Obs.: ' + $('obs').value.trim() : null,
     ].filter(l => l !== null).join('\n');
+    salvaPedido();
     window.open(zap(texto), '_blank', 'noopener');
   });
   desenhaSacola();
@@ -230,8 +234,38 @@
   $('instalar2').addEventListener('click', instalar);
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
+  /* ---------- Banco de dados (Supabase), quando estiver configurado ---------- */
+  const temBanco = typeof SUPABASE !== 'undefined' && SUPABASE.url && SUPABASE.chave;
+  // Chaves novas (sb_publishable_...) vão só no "apikey"; as antigas (JWT) também no Authorization.
+  const cabecalho = () => ({ apikey: SUPABASE.chave, ...(SUPABASE.chave.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + SUPABASE.chave }), 'Content-Type': 'application/json' });
+  function salvaPedido() {
+    if (!temBanco) return;
+    const itens = sacola.map(i => { const p = acha(i.id); return { id: p.id, nome: p.nome, q: i.q, preco: p.preco }; });
+    const pedido = {
+      cliente: $('nome').value.trim(), itens, total: valorPecas(),
+      entrega: $('entrega').value, cep: correios() ? $('cep').value : '', endereco: correios() ? $('end').value.trim() : '',
+      pagamento: $('pag').value, observacoes: $('obs').value.trim(),
+    };
+    // keepalive: o pedido é salvo mesmo enquanto o WhatsApp abre
+    fetch(SUPABASE.url + '/rest/v1/pedidos', { method: 'POST', keepalive: true, headers: { ...cabecalho(), Prefer: 'return=minimal' }, body: JSON.stringify(pedido) }).catch(() => {});
+  }
+  async function carregaDoBanco() {
+    if (!temBanco) return;
+    try {
+      const r = await fetch(SUPABASE.url + '/rest/v1/produtos?select=*&oculto=eq.false&order=ordem.asc,nome.asc', { headers: cabecalho() });
+      if (!r.ok) throw new Error(r.status);
+      const lista = await r.json();
+      if (!Array.isArray(lista) || !lista.length) return;
+      pecas = lista.map(p => ({ ...p, preco: p.preco == null ? null : Number(p.preco), videos: p.videos || [] }));
+      cats = ['Todas', ...new Set(pecas.map(p => p.categoria))];
+      if (!cats.includes(catAtual)) catAtual = 'Todas';
+      sacola = sacola.filter(i => acha(i.id)); salva();
+      desenhaFiltros(); desenhaGrade(); desenhaSacola();
+    } catch (e) { /* sem internet ou banco fora do ar: continua com as peças do arquivo */ }
+  }
+
   /* ---------- Link direto para uma peça (#peca=...) ---------- */
   const doLink = () => { const m = location.hash.match(/^#peca=(.+)$/); if (m) abreFicha(decodeURIComponent(m[1])); };
   window.addEventListener('hashchange', doLink);
-  doLink();
+  carregaDoBanco().then(doLink);
 })();

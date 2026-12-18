@@ -18,6 +18,9 @@ Este app é um **PWA** (aplicativo da web). Na prática:
 | `index.html` | A estrutura da página (textos fixos, como "Como comprar"). |
 | `estilo.css` | Cores e visual. As cores da marca estão nas primeiras linhas. |
 | `app.js` | O funcionamento (sacola, vídeos, Pix, instalar). Não precisa mexer. |
+| `admin.html`, `admin.js`, `admin.css` | O painel da loja (login, peças, fotos e vendas). |
+| `config-supabase.js` | Ligação com o banco de dados (URL e chave pública). |
+| `supabase/` | Os 3 arquivos SQL para criar o banco. |
 | `qrcode.js` | Desenha o QR Code do Pix (biblioteca gratuita, licença MIT). |
 | `sw.js` | Faz o app abrir rápido e funcionar com internet fraca. |
 | `manifest.webmanifest` | Nome e ícone do app quando instalado. |
@@ -31,7 +34,37 @@ Este app é um **PWA** (aplicativo da web). Na prática:
 
 (Abrir o `index.html` com dois cliques também mostra a loja, mas o "Instalar app" só funciona com o passo acima ou já publicado.)
 
-## Tarefas do dia a dia (tudo em `produtos.js`)
+## Painel da loja (para a sua mãe, sem programação)
+
+Depois de configurado, a sua mãe entra em **florribeiroo.github.io/qr-jeans-app/admin.html** (ou no link "Área da loja", no rodapé do app) com e-mail e senha. Lá ela:
+
+- **Peças:** muda preço, nome, descrição e categoria; sobe fotos pela galeria ou pela câmera do celular; escolhe a foto de capa; marca como esgotada ou esconde da loja; cria peça nova.
+- **Vendas:** vê todos os pedidos feitos no app, marca como pago, enviado ou entregue, lança as vendas da loja física e vê o total do mês, as peças vendidas e um resumo dos últimos 12 meses. Também baixa a planilha do mês (abre no Excel ou no Google Planilhas).
+
+Tudo o que ela muda aparece na loja na hora. Dica: no celular dela, abra o painel e use "Adicionar à tela inicial".
+
+### Como ligar o painel (uma vez só, uns 15 minutos)
+
+O painel usa o **Supabase**, um serviço com plano gratuito que guarda as peças, as fotos, os pedidos e o login. Os nomes dos menus podem mudar um pouco.
+
+1. Entre em **supabase.com**, clique em **Start your project** e entre com o seu GitHub.
+2. Clique em **New project**. Nome: `qr-jeans`. Crie uma senha do banco e guarde-a. Região: **South America (São Paulo)**. Clique em **Create new project** e espere uns 2 minutos.
+3. No menu da esquerda, abra o **SQL Editor**. Clique em **New query**, cole todo o conteúdo do arquivo `supabase/1-banco-de-dados.sql` e clique em **Run**. Depois faça o mesmo com `supabase/2-pecas-atuais.sql`, que copia as peças que já estão no app.
+4. Em **Authentication → Users**, clique em **Add user → Create new user**. Coloque o e-mail e uma senha da sua mãe e marque **Auto Confirm User**.
+5. Volte ao **SQL Editor**, cole o arquivo `supabase/3-dar-acesso-ao-painel.sql`, troque o e-mail de exemplo pelo e-mail dela e clique em **Run**. Repita esse passo com o seu e-mail se você também quiser acesso.
+6. Em **Authentication → Sign In / Providers** (ou Settings), **desligue** a opção **Allow new users to sign up**. Assim ninguém cria conta sozinho.
+7. Em **Authentication → URL Configuration**, coloque em **Site URL**: `https://florribeiroo.github.io/qr-jeans-app/admin.html`. Isso faz o "Esqueci minha senha" funcionar.
+8. Clique em **Connect** (ou em **Project Settings → API**) e copie a **Project URL** e a chave **anon / publishable**. No GitHub, abra o arquivo `config-supabase.js`, clique no lápis ✏️, cole os dois valores entre as aspas e clique em **Commit changes**.
+
+Pronto! Em 1 ou 2 minutos a loja passa a ler as peças do banco, e cada pedido feito no app aparece no painel.
+
+**Segurança:** as regras do banco deixam a cliente só ver as peças e criar um pedido. Ver vendas, mudar preço e subir foto só é possível com o login de quem está na lista de administradoras. Nunca cole no app a chave `service_role` ou `secret`.
+
+**Limites do plano gratuito:** 500 MB de banco de dados e 1 GB de fotos, o que dá para centenas de peças. O projeto é **pausado depois de 1 semana sem nenhum acesso**. Se isso acontecer, entre no supabase.com e clique em **Restore**. Enquanto o banco estiver pausado, a loja mostra as peças do arquivo `produtos.js`.
+
+## Tarefas do dia a dia sem o painel (em `produtos.js`)
+
+Enquanto o painel não estiver ligado, as peças vêm deste arquivo. Depois de ligado, use o painel para as peças. O `produtos.js` continua guardando o WhatsApp, o Pix, o link do cartão e o CEP.
 
 **Mudar um preço:** troque o número em `preco`. Use ponto, não vírgula: `189.99`.
 

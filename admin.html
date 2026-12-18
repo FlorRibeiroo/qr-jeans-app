@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Área da loja · QR Jeans</title>
+<meta name="theme-color" content="#0f0f10">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+<header class="topo">
+  <div class="in">
+    <a class="marca" href="index.html" aria-label="Ver a loja"><img src="img/logo.png" alt="" width="44" height="44"><span>Área da loja</span></a>
+    <nav class="abas" id="abas" hidden aria-label="Seções do painel">
+      <button type="button" data-aba="pecas" aria-current="page">Peças</button>
+      <button type="button" data-aba="vendas">Vendas</button>
+    </nav>
+    <button class="sair" id="sair" type="button" hidden>Sair</button>
+  </div>
+</header>
+
+<main class="in painel">
+  <!-- Aviso de configuração -->
+  <section id="semBanco" class="cartao centro" hidden>
+    <h1>Falta ligar o banco de dados</h1>
+    <p>Preencha o arquivo <code>config-supabase.js</code> com a URL e a chave do Supabase. O passo a passo está no guia <code>COMO-USAR-E-EDITAR.md</code>.</p>
+  </section>
+
+  <!-- Entrar -->
+  <section id="telaEntrar" class="cartao centro" hidden>
+    <h1>Entrar</h1>
+    <form id="formEntrar">
+      <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+      <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+      <button class="btn escuro cheio" type="submit">Entrar</button>
+    </form>
+    <button class="link" id="esqueci" type="button">Esqueci minha senha</button>
+    <p class="msg" id="msgEntrar" role="alert"></p>
+  </section>
+
+  <!-- Nova senha (vindo do e-mail de recuperação) -->
+  <section id="telaNovaSenha" class="cartao centro" hidden>
+    <h1>Criar nova senha</h1>
+    <form id="formNovaSenha">
+      <label for="novaSenha">Nova senha (mínimo 8 letras ou números)</label><input id="novaSenha" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn escuro cheio" type="submit">Salvar senha</button>
+    </form>
+    <p class="msg" id="msgNovaSenha" role="alert"></p>
+  </section>
+
+  <!-- Peças -->
+  <section id="telaPecas" hidden>
+    <div class="cab">
+      <h1>Peças</h1>
+      <button class="btn dourado" id="novaPeca" type="button">+ Nova peça</button>
+    </div>
+    <p class="dica">Toque numa peça para mudar preço, fotos ou descrição. As mudanças aparecem na loja na hora.</p>
+    <input class="busca" id="busca" type="search" placeholder="Buscar peça pelo nome" aria-label="Buscar peça">
+    <div class="lista-pecas" id="listaPecas"></div>
+  </section>
+
+  <!-- Vendas -->
+  <section id="telaVendas" hidden>
+    <div class="cab">
+      <h1>Vendas</h1>
+      <button class="btn dourado" id="novaVenda" type="button">+ Venda da loja física</button>
+    </div>
+    <div class="filtro-mes">
+      <label for="mes">Mês</label><input id="mes" type="month">
+      <button class="btn claro-btn" id="baixarCsv" type="button">Baixar planilha do mês</button>
+    </div>
+    <div class="numeros" id="numeros"></div>
+    <h2 class="sub-tit">Pedidos do mês</h2>
+    <div class="lista-pedidos" id="listaPedidos"></div>
+    <h2 class="sub-tit">Últimos 12 meses</h2>
+    <div class="tabela-wrap"><table class="tabela" id="tabelaMeses"><thead><tr><th>Mês</th><th>Vendas pagas</th><th>Peças</th><th>Total</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+
+<!-- Editar peça -->
+<dialog class="janela" id="janelaPeca" aria-labelledby="titPeca">
+  <form id="formPeca" method="dialog">
+    <header><h2 id="titPeca">Peça</h2><button class="fechar claro" type="button" data-fechar aria-label="Fechar">×</button></header>
+    <div class="janela-corpo">
+      <label for="pNome">Nome da peça</label><input id="pNome" required maxlength="80">
+      <div class="duas">
+        <div><label for="pPreco">Preço (R$)</label><input id="pPreco" inputmode="decimal" placeholder="Ex.: 189,99"><small>Deixe vazio para "Consulte o preço".</small></div>
+        <div><label for="pCategoria">Categoria</label><input id="pCategoria" list="categorias" required><datalist id="categorias"></datalist></div>
+      </div>
+      <label for="pSelo">Selo (opcional)</label><input id="pSelo" maxlength="20" placeholder="Ex.: Novidade, Réveillon, Promoção">
+      <label for="pDesc">Descrição</label><textarea id="pDesc" rows="3" maxlength="400"></textarea>
+      <div class="chaves">
+        <label class="chave"><input type="checkbox" id="pVisivel"> Mostrar na loja</label>
+        <label class="chave"><input type="checkbox" id="pEsgotado"> Esgotada</label>
+      </div>
+      <label>Fotos <small>(a primeira é a capa)</small></label>
+      <div class="fotos-edit" id="fotosEdit"></div>
+      <label class="btn claro-btn cheio subir">
+        <input type="file" id="pFotos" accept="image/*" multiple hidden>
+        📷 Adicionar fotos (da galeria ou da câmera)
+      </label>
+      <p class="msg" id="msgPeca" role="alert"></p>
+    </div>
+    <footer>
+      <button class="btn claro-btn perigo" id="apagarPeca" type="button">Apagar peça</button>
+      <button class="btn escuro" id="salvarPeca" type="submit">Salvar</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- Venda da loja física -->
+<dialog class="janela" id="janelaVenda" aria-labelledby="titVenda">
+  <form id="formVenda" method="dialog">
+    <header><h2 id="titVenda">Venda da loja física</h2><button class="fechar claro" type="button" data-fechar aria-label="Fechar">×</button></header>
+    <div class="janela-corpo">
+      <label for="vPeca">Peça</label><select id="vPeca"></select>
+      <div class="duas">
+        <div><label for="vQtd">Quantidade</label><input id="vQtd" type="number" min="1" value="1" inputmode="numeric"></div>
+        <div><label for="vValor">Valor total (R$)</label><input id="vValor" inputmode="decimal" required></div>
+      </div>
+      <label for="vPag">Pagamento</label>
+      <select id="vPag"><option>Pix</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Dinheiro</option></select>
+      <label for="vCliente">Cliente (opcional)</label><input id="vCliente">
+      <label for="vData">Data</label><input id="vData" type="date">
+      <p class="msg" id="msgVenda" role="alert"></p>
+    </div>
+    <footer><button class="btn escuro cheio" type="submit">Salvar venda</button></footer>
+  </form>
+</dialog>
+
+<!-- Confirmar -->
+<dialog class="janela pequena" id="janelaConfirma" aria-labelledby="titConfirma">
+  <div class="janela-corpo"><h2 id="titConfirma"></h2><p id="txtConfirma"></p></div>
+  <footer><button class="btn claro-btn" type="button" data-fechar>Cancelar</button><button class="btn escuro" type="button" id="simConfirma">Sim</button></footer>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config-supabase.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
