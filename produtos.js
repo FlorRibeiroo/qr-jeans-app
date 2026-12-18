@@ -14,7 +14,7 @@
 
 const LOJA = {
   nome: 'QR Jeans',
-  frase: 'Vestindo mulheres. Do jeito delas.',
+  frase: 'Vestindo você. Do seu jeito.',
   whatsapp: '5581996711932',            // só números: 55 + DDD + número
   whatsappTexto: '(81) 99671-1932',
   instagram: 'qrjeans',

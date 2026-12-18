@@ -1,7 +1,7 @@
 /* Service worker: faz o app abrir rápido e funcionar mesmo com internet fraca.
    Sempre que mudar produtos.js, fotos ou o visual, aumente o número da VERSAO
-   (ex.: 'qr-v2' vira 'qr-v8') para as clientes receberem a novidade. */
-const VERSAO = 'qr-v8';
+   (ex.: 'qr-v2' vira 'qr-v9') para as clientes receberem a novidade. */
+const VERSAO = 'qr-v9';
 const BASICOS = ['./', 'index.html', 'estilo.css', 'app.js', 'produtos.js', 'config-supabase.js', 'qrcode.js', 'acessibilidade.js', 'manifest.webmanifest', 'img/logo.png', 'img/icone-192.png'];
 
 self.addEventListener('install', e => {
