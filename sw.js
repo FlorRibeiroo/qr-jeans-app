@@ -1,8 +1,8 @@
 /* Service worker: faz o app abrir rápido e funcionar mesmo com internet fraca.
    Sempre que mudar produtos.js, fotos ou o visual, aumente o número da VERSAO
    (ex.: 'qr-v2' vira 'qr-v3') para as clientes receberem a novidade. */
-const VERSAO = 'qr-v1';
-const BASICOS = ['./', 'index.html', 'estilo.css', 'app.js', 'produtos.js', 'manifest.webmanifest', 'img/logo.png', 'img/icone-192.png'];
+const VERSAO = 'qr-v2';
+const BASICOS = ['./', 'index.html', 'estilo.css', 'app.js', 'produtos.js', 'qrcode.js', 'manifest.webmanifest', 'img/logo.png', 'img/icone-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(BASICOS)).then(() => self.skipWaiting()));

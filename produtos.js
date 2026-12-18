@@ -21,6 +21,19 @@ const LOJA = {
   // Endereço e horário para retirada. Deixe '' (vazio) enquanto não tiver.
   endereco: '',
   horario: '',
+  // ---------- PAGAMENTO ----------
+  // Pix: preencha os três campos abaixo e o app passa a mostrar o QR Code
+  // e o "Pix copia e cola" com o valor da sacola. Enquanto estiver vazio,
+  // o Pix é combinado pelo WhatsApp.
+  pixChave: '',          // a chave Pix (CPF, CNPJ, e-mail, celular com +55, ou chave aleatória)
+  pixNome: '',           // nome do titular da conta, como está no banco (até 25 letras)
+  pixCidade: '',         // cidade da conta, sem acento (ex.: JABOATAO)
+  // Cartão: cole aqui o link de pagamento do Mercado Pago (de R$ 189,99).
+  // Enquanto estiver vazio, a loja manda o link pelo WhatsApp.
+  linkCartao: '',
+  // ---------- FRETE (Correios) ----------
+  cepLoja: '54250-580',
+  linkFreteCorreios: 'https://www.correios.com.br/enviar/encomendas/links-do-precos-e-prazos/simulador-precos-e-prazos-nacionais',
   // Loja da Nuvemshop (pagamento direto no site com Pix e cartão).
   // Quando o Nuvem Pago estiver pronto, mude para true: aparece o botão
   // "Pagar no site" em cada peça.

@@ -126,10 +126,31 @@
     <form id="form" novalidate>
       <label for="nome">Seu nome</label><input id="nome" autocomplete="name" required>
       <label for="entrega">Como quer receber?</label>
-      <select id="entrega"><option>Retirar na loja</option><option>Entrega</option></select>
-      <div id="endWrap" hidden><label for="end">Endereço de entrega</label><textarea id="end" rows="2" autocomplete="street-address"></textarea></div>
+      <select id="entrega"><option>Retirar na loja</option><option>Enviar pelos Correios</option></select>
+      <div id="endWrap" hidden>
+        <label for="cep">Seu CEP</label><input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">
+        <label for="end">Endereço completo</label><textarea id="end" rows="2" autocomplete="street-address" placeholder="Rua, número, complemento, bairro, cidade"></textarea>
+        <div class="frete">
+          <p><b>Quanto custa o frete?</b> Simule no site dos Correios com o CEP de origem da loja:</p>
+          <p class="cep-loja"><span id="cepLoja"></span> <button type="button" class="mini" id="copiaCep">Copiar CEP da loja</button></p>
+          <a class="btn claro-btn cheio" id="linkFrete" href="#" target="_blank" rel="noopener">Calcular frete nos Correios</a>
+          <p class="nota">Use as medidas de um pacote pequeno (ex.: 30 x 20 x 5 cm, até 0,5 kg). A loja confirma o valor do frete no WhatsApp.</p>
+        </div>
+      </div>
       <label for="pag">Forma de pagamento</label>
-      <select id="pag"><option>Pix</option><option>Cartão de crédito (link de pagamento)</option><option>Cartão de débito (link de pagamento)</option><option>Dinheiro na retirada</option></select>
+      <select id="pag"><option>Pix</option><option>Cartão de crédito</option><option>Dinheiro na retirada</option></select>
+      <div id="pixBox" class="pagbox" hidden>
+        <p><b>Pague com Pix</b> e envie o comprovante junto com o pedido.</p>
+        <div id="pixQR" class="pixqr" aria-label="QR Code do Pix"></div>
+        <label for="pixCod">Pix copia e cola</label>
+        <textarea id="pixCod" rows="3" readonly></textarea>
+        <button type="button" class="btn escuro cheio" id="copiaPix">Copiar código Pix</button>
+        <p class="nota">O valor do Pix é o das peças. O frete, se tiver, a loja cobra à parte.</p>
+      </div>
+      <div id="cartaoBox" class="pagbox" hidden>
+        <p id="cartaoTexto"></p>
+        <a class="btn dourado cheio" id="linkCartao" href="#" target="_blank" rel="noopener" hidden>Pagar no cartão (Mercado Pago)</a>
+      </div>
       <label for="obs">Observações</label><input id="obs" placeholder="Ex.: dúvida sobre o tamanho">
     </form>
   </div>
@@ -145,6 +166,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="qrcode.js"></script>
 <script src="produtos.js"></script>
 <script src="app.js"></script>
 </body>

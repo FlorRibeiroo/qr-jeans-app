@@ -17,7 +17,8 @@ Este app é um **PWA** (aplicativo da web). Na prática:
 | `img/logo.png` e `img/icone-*.png` | Logo e ícones do app. |
 | `index.html` | A estrutura da página (textos fixos, como "Como comprar"). |
 | `estilo.css` | Cores e visual. As cores da marca estão nas primeiras linhas. |
-| `app.js` | O funcionamento (sacola, vídeos, instalar). Não precisa mexer. |
+| `app.js` | O funcionamento (sacola, vídeos, Pix, instalar). Não precisa mexer. |
+| `qrcode.js` | Desenha o QR Code do Pix (biblioteca gratuita, licença MIT). |
 | `sw.js` | Faz o app abrir rápido e funcionar com internet fraca. |
 | `manifest.webmanifest` | Nome e ícone do app quando instalado. |
 
@@ -48,9 +49,15 @@ Este app é um **PWA** (aplicativo da web). Na prática:
 
 **Endereço da loja:** preencha `endereco` e `horario`. A caixa "Loja física" aparece sozinha.
 
+**Pix no app:** preencha `pixChave`, `pixNome` (nome do titular como está no banco) e `pixCidade`. Na sacola aparecem o QR Code e o "Pix copia e cola" já com o valor das peças. Sem taxa. A loja confere o pagamento no banco e a cliente manda o comprovante no WhatsApp.
+
+**Cartão (Mercado Pago):** cole em `linkCartao` o link de pagamento de R$ 189,99. O botão aparece quando a sacola tem uma peça só. Com mais peças, a loja manda pelo WhatsApp um link com o total (no app do Mercado Pago: **Cobrar com link**, coloca o valor e copia o link).
+
+**Frete pelos Correios:** a cliente escolhe "Enviar pelos Correios", coloca o CEP e o endereço, e o app mostra o CEP da loja (`cepLoja`) e o botão para simular o frete no site dos Correios. A loja confirma o valor no WhatsApp.
+
 **Pagar direto no site (Nuvemshop):** quando o Nuvem Pago estiver com banco e Pix, mude `nuvemshopAtiva` para `true`. Aparece o botão "Pagar no site" nas peças com preço.
 
-**Depois de qualquer mudança:** abra `sw.js` e aumente a versão (`'qr-v1'` vira `'qr-v2'`). Assim quem já instalou recebe a novidade.
+**Depois de qualquer mudança:** abra `sw.js` e aumente a versão (ex.: `'qr-v2'` vira `'qr-v3'`). Assim quem já instalou recebe a novidade.
 
 ## Mudar as cores
 

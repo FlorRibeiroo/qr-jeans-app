@@ -125,6 +125,7 @@
     }).join('') : '<p class="vazia">Sua sacola está vazia.</p>';
     $('total').textContent = brl(sacola.reduce((a, i) => a + i.q * (acha(i.id).preco || 0), 0));
     $('notaTotal').hidden = !sacola.some(i => acha(i.id).preco == null);
+    if ($('sacola').open) desenhaPagamento();
   };
   $('itens').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -132,21 +133,80 @@
     if (b.dataset.menos) { const n = +b.dataset.menos; if (--sacola[n].q < 1) sacola.splice(n, 1); }
     salva(); desenhaSacola();
   });
-  $('abrirSacola').addEventListener('click', () => abre($('sacola')));
-  $('entrega').addEventListener('change', () => { $('endWrap').hidden = $('entrega').value !== 'Entrega'; });
+  /* ---------- Frete (Correios) ---------- */
+  const correios = () => $('entrega').value.includes('Correios');
+  $('cepLoja').textContent = LOJA.cepLoja;
+  $('linkFrete').href = LOJA.linkFreteCorreios;
+  const copia = async (texto, aviso) => {
+    try { await navigator.clipboard.writeText(texto); toast(aviso); }
+    catch (e) { toast('Não deu para copiar. Selecione e copie.'); }
+  };
+  $('copiaCep').addEventListener('click', () => copia(LOJA.cepLoja.replace(/\D/g, ''), 'CEP da loja copiado'));
+  $('cep').addEventListener('input', e => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 8);
+    e.target.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+  });
+  $('entrega').addEventListener('change', () => { $('endWrap').hidden = !correios(); });
+
+  /* ---------- Pix (código "copia e cola" no padrão do Banco Central) ---------- */
+  const limpa = (t, max) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]/g, '').toUpperCase().slice(0, max);
+  const campo = (id, v) => id + String(v.length).padStart(2, '0') + v;
+  const crc16 = s => {
+    let c = 0xFFFF;
+    for (let i = 0; i < s.length; i++) {
+      c ^= s.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF;
+    }
+    return c.toString(16).toUpperCase().padStart(4, '0');
+  };
+  const codigoPix = valor => {
+    const conta = campo('00', 'br.gov.bcb.pix') + campo('01', LOJA.pixChave.trim());
+    let p = campo('00', '01') + campo('26', conta) + campo('52', '0000') + campo('53', '986')
+      + (valor > 0 ? campo('54', valor.toFixed(2)) : '')
+      + campo('58', 'BR') + campo('59', limpa(LOJA.pixNome, 25)) + campo('60', limpa(LOJA.pixCidade, 15))
+      + campo('62', campo('05', 'QRJEANS')) + '6304';
+    return p + crc16(p);
+  };
+  const temPix = () => LOJA.pixChave && LOJA.pixNome && LOJA.pixCidade;
+  const valorPecas = () => sacola.reduce((a, i) => a + i.q * (acha(i.id).preco || 0), 0);
+  const semPreco = () => sacola.some(i => acha(i.id).preco == null);
+  const qtdTotal = () => sacola.reduce((a, i) => a + i.q, 0);
+  const desenhaPagamento = () => {
+    const pag = $('pag').value;
+    $('pixBox').hidden = !(pag === 'Pix' && temPix() && sacola.length);
+    $('cartaoBox').hidden = !(pag.startsWith('Cartão') && sacola.length);
+    if (!$('pixBox').hidden) {
+      const cod = codigoPix(semPreco() ? 0 : valorPecas());
+      $('pixCod').value = cod;
+      const qr = qrcode(0, 'M'); qr.addData(cod); qr.make();
+      $('pixQR').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    }
+    const umaPeca = qtdTotal() === 1 && !semPreco();
+    $('linkCartao').hidden = !(LOJA.linkCartao && umaPeca);
+    if (LOJA.linkCartao) $('linkCartao').href = LOJA.linkCartao;
+    $('cartaoTexto').innerHTML = LOJA.linkCartao && umaPeca
+      ? '<b>Pague no cartão</b> pelo link seguro do Mercado Pago (até 12x) e envie o comprovante junto com o pedido.'
+      : '<b>Cartão:</b> finalize o pedido e a loja envia no WhatsApp um link seguro do Mercado Pago com o valor total.';
+  };
+  $('pag').addEventListener('change', desenhaPagamento);
+  $('copiaPix').addEventListener('click', () => copia($('pixCod').value, 'Código Pix copiado'));
+
+  $('abrirSacola').addEventListener('click', () => { desenhaPagamento(); abre($('sacola')); });
   $('finalizar').addEventListener('click', () => {
     if (!sacola.length) { toast('Sua sacola está vazia'); return; }
     if (!$('nome').value.trim()) { $('nome').focus(); toast('Coloque seu nome'); return; }
-    if ($('entrega').value === 'Entrega' && !$('end').value.trim()) { $('end').focus(); toast('Coloque o endereço'); return; }
+    if (correios() && $('cep').value.replace(/\D/g, '').length !== 8) { $('cep').focus(); toast('Coloque seu CEP'); return; }
+    if (correios() && !$('end').value.trim()) { $('end').focus(); toast('Coloque o endereço'); return; }
     const linhas = sacola.map(i => { const p = acha(i.id); return `• ${i.q}x ${p.nome} (tam. único P/M) · ${p.preco == null ? 'preço a confirmar' : brl(i.q * p.preco)}`; });
     const texto = [
       'Olá, QR Jeans! Quero fazer um pedido pelo app:', '', ...linhas, '',
       'Total: ' + $('total').textContent + (sacola.some(i => acha(i.id).preco == null) ? ' (+ peças com preço a confirmar)' : ''),
       'Nome: ' + $('nome').value.trim(),
-      'Receber: ' + $('entrega').value + ($('entrega').value === 'Entrega' ? ' · ' + $('end').value.trim() : ''),
-      'Pagamento: ' + $('pag').value,
-      $('obs').value.trim() ? 'Obs.: ' + $('obs').value.trim() : '',
-    ].join('\n').trim();
+      'Receber: ' + $('entrega').value + (correios() ? ' · CEP ' + $('cep').value + ' · ' + $('end').value.trim() : ''),
+      correios() ? 'Frete: aguardo o valor dos Correios.' : null,
+      'Pagamento: ' + $('pag').value + (($('pag').value === 'Pix' && temPix()) || ($('pag').value.startsWith('Cartão') && !$('linkCartao').hidden) ? ' (vou enviar o comprovante)' : ''),
+      $('obs').value.trim() ? 'Obs.: ' + $('obs').value.trim() : null,
+    ].filter(l => l !== null).join('\n');
     window.open(zap(texto), '_blank', 'noopener');
   });
   desenhaSacola();
