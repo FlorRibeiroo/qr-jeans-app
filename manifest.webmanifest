@@ -1,7 +1,7 @@
 {
-  "name": "QR Jeans",
-  "short_name": "QR Jeans",
-  "description": "Espaço QR Jeans · Vestindo você, do seu jeito",
+  "name": "Espaço QR",
+  "short_name": "Espaço QR",
+  "description": "Espaço QR · Vestindo você, do seu jeito",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

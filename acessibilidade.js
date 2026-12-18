@@ -77,7 +77,7 @@
       <p class="ac-grupo">Libras</p>
       <p class="ac-nota">Toque no botão azul de Libras, no canto da tela, e depois toque em qualquer texto para ver a tradução.</p>
       <p class="ac-grupo">Atendimento</p>
-      <p class="ac-nota">Todo o atendimento da QR Jeans pode ser feito só por mensagem escrita no WhatsApp, sem ligação. Se preferir áudio, também pode. É só escolher na sacola.</p>
+      <p class="ac-nota">Todo o atendimento do Espaço QR pode ser feito só por mensagem escrita no WhatsApp, sem ligação. Se preferir áudio, também pode. É só escolher na sacola.</p>
       <button type="button" class="ac-op" id="acPadrao">Voltar ao normal</button>`;
     document.body.append(bt, pn);
     bt.addEventListener('click', () => { pn.showModal(); aplica(); });

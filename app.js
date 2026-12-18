@@ -1,4 +1,4 @@
-/* QR Jeans · funcionamento do app.
+/* Espaço QR · funcionamento do app.
    Você não precisa mexer aqui para mudar produtos ou preços: use produtos.js. */
 (() => {
   const $ = id => document.getElementById(id);
@@ -13,7 +13,7 @@
   const acha = id => pecas.find(p => p.id === id);
 
   /* ---------- Textos da loja ---------- */
-  document.querySelectorAll('.js-wa').forEach(a => a.href = zap('Olá, QR Jeans! Vim pelo app.'));
+  document.querySelectorAll('.js-wa').forEach(a => a.href = zap('Olá, Espaço QR! Vim pelo app.'));
   { const [a, ...b] = LOJA.frase.split('. '); $('frase').innerHTML = b.length ? `${esc(a)}. <em>${esc(b.join('. '))}</em>` : esc(LOJA.frase); }
   $('zapTexto').textContent = LOJA.whatsappTexto;
   $('igTexto').textContent = '@' + LOJA.instagram;
@@ -80,9 +80,9 @@
       ...p.fotos.map((f, i) => `<button type="button" data-ir="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${foto(f)}" alt=""></button>`),
       ...(p.videos || []).map((v, i) => `<button type="button" class="v" data-ir="${p.fotos.length + i}" aria-label="Vídeo ${i + 1}"><img src="${capa(v)}" alt=""></button>`),
     ].join('')}</div>` : '';
-    const pergunta = zap(`Olá, QR Jeans! Tenho interesse no ${p.nome}. ${p.preco == null ? 'Qual o valor?' : 'Ainda tem disponível?'}`);
+    const pergunta = zap(`Olá, Espaço QR! Tenho interesse no ${p.nome}. ${p.preco == null ? 'Qual o valor?' : 'Ainda tem disponível?'}`);
     $('fichaAcoes').innerHTML = mini + (p.esgotado
-      ? `<a class="btn verde" href="${zap('Olá, QR Jeans! O ' + p.nome + ' vai voltar?')}" target="_blank" rel="noopener">Esgotado · avise quando voltar</a>`
+      ? `<a class="btn verde" href="${zap('Olá, Espaço QR! O ' + p.nome + ' vai voltar?')}" target="_blank" rel="noopener">Esgotado · avise quando voltar</a>`
       : `<button class="btn escuro" type="button" id="addSacola">Adicionar à sacola</button>
          ${LOJA.nuvemshopAtiva && p.preco != null ? `<a class="btn dourado" href="${LOJA.nuvemshopLink}/search/?q=${encodeURIComponent(p.nome)}" target="_blank" rel="noopener">Pagar no site (Pix ou cartão)</a>` : ''}
          <a class="btn verde" href="${pergunta}" target="_blank" rel="noopener">Perguntar no WhatsApp</a>`)
@@ -115,7 +115,7 @@
     if (b.id === 'compartilhar') {
       const url = location.origin + location.pathname + '#peca=' + pecaAberta.id;
       try {
-        if (navigator.share) await navigator.share({ title: pecaAberta.nome + ' · QR Jeans', url });
+        if (navigator.share) await navigator.share({ title: pecaAberta.nome + ' · Espaço QR', url });
         else { await navigator.clipboard.writeText(url); toast('Link copiado'); }
       } catch (err) { /* a cliente cancelou */ }
     }
@@ -266,7 +266,7 @@
     }
     const linhas = sacola.map(i => { const p = acha(i.id); return `• ${i.q}x ${p.nome} (tam. único P/M) · ${p.preco == null ? 'preço a confirmar' : brl(i.q * p.preco)}`; });
     const texto = [
-      'Olá, QR Jeans! Quero fazer um pedido pelo app:', '', ...linhas, '',
+      'Olá, Espaço QR! Quero fazer um pedido pelo app:', '', ...linhas, '',
       'Total: ' + $('total').textContent + (sacola.some(i => acha(i.id).preco == null) ? ' (+ peças com preço a confirmar)' : ''),
       'Nome: ' + $('nome').value.trim(),
       'Receber: ' + $('entrega').value + (correios() ? '\nEndereço: ' + enderecoTexto() + ' · CEP ' + $('cep').value + (v('cpf') ? '\nCPF: ' + v('cpf') : '') : ''),
@@ -290,7 +290,7 @@
   const instalar = async () => {
     if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; $('instalar').hidden = true; return; }
     $('instTexto').innerHTML = instalado
-      ? '<p>O app da QR Jeans já está instalado neste aparelho. 💛</p>'
+      ? '<p>O app do Espaço QR já está instalado neste aparelho. 💛</p>'
       : ehIOS
         ? '<ol><li>Abra este link no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li></ol>'
         : '<ol><li>Abra este link no <b>Chrome</b>.</li><li>Toque nos <b>três pontinhos</b> no canto de cima.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol><p>No computador, procure o ícone de instalar na barra de endereço.</p>';

@@ -1,4 +1,4 @@
-/* QR Jeans · painel da loja (login, peças, fotos e vendas).
+/* Espaço QR · painel da loja (login, peças, fotos e vendas).
    Conversa direto com o Supabase pela internet. Não precisa mexer aqui. */
 (() => {
   const $ = id => document.getElementById(id);
@@ -62,10 +62,10 @@
   });
   $('esqueci').addEventListener('click', async () => {
     const email = $('email').value.trim();
-    if (!email) { $('email').focus(); $('msgEntrar').className = 'msg'; $('msgEntrar').textContent = 'Escreva seu e-mail acima e toque de novo em "Esqueci minha senha".'; return; }
+    if (!email) { $('email').focus(); $('msgEntrar').className = 'msg'; $('msgEntrar').textContent = 'Escreva seu e-mail acima e toque de novo em "Primeiro acesso ou esqueci minha senha".'; return; }
     try {
       await auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email });
-      $('msgEntrar').className = 'msg ok'; $('msgEntrar').textContent = 'Enviamos um e-mail com o link para criar uma nova senha.';
+      $('msgEntrar').className = 'msg ok'; $('msgEntrar').textContent = 'Enviamos um e-mail com o link para você criar sua senha. Ele vale por 1 hora; olhe também o Spam.';
     } catch (err) { $('msgEntrar').className = 'msg'; $('msgEntrar').textContent = err.message; }
   });
 
@@ -343,7 +343,7 @@
 
   /* ---------- Dados da notinha (tabela loja_config) ---------- */
   const PADRAO = {
-    nome: 'Espaço QR Jeans', razao: 'Josemar Francisco Ribeiro - ME (QR Jeans & Confecções)', doc: '32.931.208/0001-10', end: '', cidade: 'Jaboatão dos Guararapes', uf: 'PE', cep: '54250-580', fone: '(81) 99671-1932',
+    nome: 'Espaço QR', razao: 'Josemar Francisco Ribeiro - ME (QR Jeans & Confecções)', doc: '32.931.208/0001-10', end: '', cidade: 'Jaboatão dos Guararapes', uf: 'PE', cep: '54250-580', fone: '(81) 99671-1932',
     troca: 'Envios pelos Correios não têm troca por tamanho ou modelo. Se você se arrepender da compra, tem até 7 dias corridos depois de receber para desistir (art. 49 do Código de Defesa do Consumidor): avise a gente pelo WhatsApp e leve a peça a uma agência dos Correios para postar a devolução dentro desse prazo, sem uso, com etiqueta e na embalagem original. Assim que a peça chegar, devolvemos o valor pago e o custo do envio da devolução. Se a peça tiver algum defeito, fale com a gente pelo WhatsApp em até 90 dias.',
     msg: 'Gratidão por escolher a QR! Que esta peça esteja com você nos seus momentos especiais e traga todo o seu brilho. Poste sua foto e marque @espacoqr. 💛',
   };
