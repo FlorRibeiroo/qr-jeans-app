@@ -323,3 +323,5 @@ main p,dialog p,.lead,.sub,.nota,.aviso li,.trocas p,.av blockquote{text-align:j
 .hero .lead{max-width:none}
 .sec h2+.sub,.cab-av .sub{max-width:var(--coluna)}
 .mvv-caixa h3{margin-bottom:12px}
+.slogan{font-style:italic;font-weight:600}
+.marca img{border-radius:50%;width:52px;height:52px}
