@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QR Jeans · Vestindo mulheres memoráveis</title>
+<meta name="description" content="Moda feminina QR Jeans: vestidos, conjuntos e looks com jeans. Escolha sua peça e finalize pelo WhatsApp.">
+<meta name="theme-color" content="#0f0f10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QR Jeans">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:title" content="QR Jeans · Vestindo mulheres memoráveis">
+<meta property="og:description" content="Vestidos, conjuntos e looks com jeans. Compre pelo celular ou computador.">
+<meta property="og:image" content="img/produtos/vestido-vermelho-capa-de-tule-1.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#loja">Pular para a loja</a>
+
+<header class="topo">
+  <div class="in">
+    <a class="marca" href="#" aria-label="QR Jeans, início"><img src="img/logo.png" alt="" width="44" height="44"><span>QR Jeans</span></a>
+    <nav class="links" aria-label="Seções"><a href="#loja">Loja</a><a href="#como">Como comprar</a><a href="#contato">Contato</a></nav>
+    <button class="bt-instalar" id="instalar" type="button" hidden>Instalar app</button>
+    <button class="bt-sacola" id="abrirSacola" type="button" aria-label="Abrir sacola">Sacola <span id="qtd">0</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="in">
+      <div class="hero-txt">
+        <p class="kick">Moda feminina · Jeans + looks completos</p>
+        <h1 id="frase">Vestindo mulheres memoráveis</h1>
+        <p class="lead">Vestidos, conjuntos e looks com jeans. Escolha sua peça, veja o vídeo e finalize pelo WhatsApp.</p>
+        <div class="acoes"><a class="btn dourado" href="#loja">Ver a loja</a><a class="btn contorno js-wa" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
+      </div>
+      <div class="hero-fotos" aria-hidden="true">
+        <img src="img/produtos/vestido-vermelho-capa-de-tule-1.jpg" alt="">
+        <img src="img/produtos/vestido-longo-verde-estampado-1.jpg" alt="">
+        <img src="img/produtos/conjunto-branco-em-laise-1.jpg" alt="">
+      </div>
+    </div>
+  </section>
+
+  <div class="faixa"><div class="in"><span>Tamanho único · veste P e M</span><span>Pix ou cartão</span><span>Entrega ou retirada na loja</span></div></div>
+
+  <section class="sec" id="loja">
+    <div class="in">
+      <h2>Loja</h2>
+      <p class="sub">Toque na peça para ver mais fotos e o vídeo.</p>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoria"></div>
+      <div class="grade" id="grade"></div>
+    </div>
+  </section>
+
+  <section class="sec como" id="como">
+    <div class="in">
+      <h2>Como comprar</h2>
+      <ol class="passos">
+        <li><b>1</b><h3>Escolha</h3><p>Toque na peça, veja as fotos e o vídeo e adicione à sacola.</p></li>
+        <li><b>2</b><h3>Revise</h3><p>Na sacola, coloque seu nome e diga se quer entrega ou retirada.</p></li>
+        <li><b>3</b><h3>Envie</h3><p>O pedido vai prontinho para o WhatsApp da loja, que confirma estoque e frete.</p></li>
+        <li><b>4</b><h3>Pague</h3><p>No Pix, ou no cartão por um link de pagamento seguro que a loja envia.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec contato" id="contato">
+    <div class="in">
+      <div class="caixa">
+        <h3>WhatsApp</h3>
+        <p>Dúvidas, provador e pedidos.</p>
+        <p class="grande" id="zapTexto"></p>
+        <a class="btn verde js-wa" href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      </div>
+      <div class="caixa">
+        <h3>Instagram</h3>
+        <p>Novidades, provador e clientes da QR.</p>
+        <p class="grande" id="igTexto"></p>
+        <a class="btn escuro" id="igLink" href="#" target="_blank" rel="noopener">Seguir no Instagram</a>
+      </div>
+      <div class="caixa" id="caixaEndereco" hidden>
+        <h3>Loja física</h3>
+        <p id="endereco"></p>
+        <p id="horario"></p>
+      </div>
+      <div class="caixa">
+        <h3>Instale o app</h3>
+        <p>Deixe a QR Jeans na tela inicial do seu celular, como um aplicativo. Não ocupa espaço e não precisa de loja de apps.</p>
+        <button class="btn dourado" id="instalar2" type="button">Como instalar</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape"><div class="in"><span><strong>QR Jeans</strong> · Moda feminina</span><span id="rodapeContato"></span></div></footer>
+
+<!-- Ficha da peça -->
+<dialog class="ficha" id="ficha" aria-labelledby="fichaNome">
+  <button class="fechar" type="button" data-fechar aria-label="Fechar">×</button>
+  <div class="ficha-corpo">
+    <div class="galeria" id="galeria" tabindex="0" aria-label="Fotos e vídeos da peça"></div>
+    <div class="pontos" id="pontos"></div>
+    <div class="ficha-tx">
+      <p class="selo-ficha" id="fichaSelo"></p>
+      <h2 id="fichaNome"></h2>
+      <p class="preco" id="fichaPreco"></p>
+      <p class="tam" id="fichaTam"></p>
+      <p class="desc" id="fichaDesc"></p>
+      <div class="ficha-acoes" id="fichaAcoes"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Sacola -->
+<dialog class="sacola" id="sacola" aria-labelledby="sacolaTit">
+  <header><h2 id="sacolaTit">Sua sacola</h2><button class="fechar claro" type="button" data-fechar aria-label="Fechar">×</button></header>
+  <div class="sacola-corpo">
+    <div id="itens"></div>
+    <form id="form" novalidate>
+      <label for="nome">Seu nome</label><input id="nome" autocomplete="name" required>
+      <label for="entrega">Como quer receber?</label>
+      <select id="entrega"><option>Retirar na loja</option><option>Entrega</option></select>
+      <div id="endWrap" hidden><label for="end">Endereço de entrega</label><textarea id="end" rows="2" autocomplete="street-address"></textarea></div>
+      <label for="pag">Forma de pagamento</label>
+      <select id="pag"><option>Pix</option><option>Cartão de crédito (link de pagamento)</option><option>Cartão de débito (link de pagamento)</option><option>Dinheiro na retirada</option></select>
+      <label for="obs">Observações</label><input id="obs" placeholder="Ex.: dúvida sobre o tamanho">
+    </form>
+  </div>
+  <footer><div class="total"><span>Total</span><span id="total">R$ 0,00</span></div><p class="nota" id="notaTotal" hidden>Algumas peças estão com preço a confirmar pela loja.</p><button class="btn verde cheio" id="finalizar" type="button">Finalizar pelo WhatsApp</button><p class="nota">Frete e estoque são confirmados pela loja no WhatsApp.</p></footer>
+</dialog>
+
+<!-- Como instalar -->
+<dialog class="aviso" id="comoInstalar" aria-labelledby="instTit">
+  <button class="fechar" type="button" data-fechar aria-label="Fechar">×</button>
+  <h2 id="instTit">Instalar a QR Jeans</h2>
+  <div id="instTexto"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="produtos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
