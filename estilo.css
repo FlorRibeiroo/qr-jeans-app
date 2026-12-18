@@ -309,3 +309,6 @@ html.alto-contraste .hero h1 em{color:#ffeb3b !important;-webkit-text-fill-color
 .estrelas label:active{transform:scale(.88)}
 .estrelas input:focus-visible+label{outline:3px solid var(--dourado2);border-radius:6px}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Todos os parágrafos justificados (pedido da loja) */
+main p,dialog p,.lead,.sub,.nota,.aviso li,.trocas p,.av blockquote{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.faca-parte p,.av-vazio,.cep-loja,.preco,.tam,.selo-ficha,.kick{text-align:inherit}
