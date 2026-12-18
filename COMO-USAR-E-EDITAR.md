@@ -125,3 +125,7 @@ Depois de publicado, é só colocar o link na bio do Instagram.
 - **Na peça**: botão "🔊 Ouvir a descrição" lê nome, preço, tamanho e descrição.
 - **Na sacola**: "Como prefere ser atendida?" (só mensagem escrita, áudio ou ligação). A escolha vai na mensagem do WhatsApp e fica salva no pedido.
 - Para leitores de tela (TalkBack no Android, VoiceOver no iPhone): todas as fotos têm o nome da peça como descrição e os botões têm nome.
+
+## Nossa história, missão, visão e valores
+
+Os textos ficam no `index.html`, na parte `<section class="sec historia" id="historia">`. Para mudar uma frase, edite o texto entre as marcas `<p>` e `</p>` (ou `<li>` e `</li>` nos valores), salve e envie para o GitHub.

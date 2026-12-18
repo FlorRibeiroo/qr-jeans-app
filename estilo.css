@@ -190,3 +190,18 @@ html.alto-contraste a,html.alto-contraste a *{color:#ffeb3b !important}
 html.alto-contraste .btn,html.alto-contraste button,html.alto-contraste input,html.alto-contraste select,html.alto-contraste textarea{border:2px solid #ffeb3b !important}
 html.alto-contraste .pixqr{background:#fff !important;padding:8px}
 html.alto-contraste :focus-visible{outline:4px solid #00e5ff !important}
+
+/* Nossa história */
+.historia{background:var(--preto);color:#ece6da}
+.historia .kick{color:var(--dourado2);font-weight:600;margin:0 0 6px}
+.historia h2{color:#fff}
+.hist-tx{max-width:68ch;margin-top:18px}
+.hist-tx p{margin:0 0 14px;font-size:clamp(17px,1.4vw,19px)}
+.hist-tx strong{color:var(--dourado2)}
+.bencao{margin:26px 0 32px;padding:18px 22px;border-left:4px solid var(--dourado);font:700 clamp(19px,2vw,24px)/1.35 Montserrat,sans-serif;color:#fff;max-width:40ch}
+.mvv{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.mvv-caixa{border:1px solid #3a352c;border-radius:var(--raio);padding:22px;background:#17161a}
+.mvv-caixa h3{color:var(--dourado2);font-size:20px;margin-bottom:10px}
+.mvv-caixa p{margin:0}
+.valores{margin:0;padding-left:18px;display:grid;gap:8px}
+.valores b{color:#fff}
