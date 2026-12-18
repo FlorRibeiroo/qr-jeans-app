@@ -345,7 +345,7 @@
   const PADRAO = {
     nome: 'Espaço QR Jeans', razao: 'Josemar Francisco Ribeiro - ME (QR Jeans & Confecções)', doc: '32.931.208/0001-10', end: '', cidade: 'Jaboatão dos Guararapes', uf: 'PE', cep: '54250-580', fone: '(81) 99671-1932',
     troca: 'Envios pelos Correios não têm troca por tamanho ou modelo. Se você se arrepender da compra, tem até 7 dias corridos depois de receber para desistir (art. 49 do Código de Defesa do Consumidor): avise a gente pelo WhatsApp e leve a peça a uma agência dos Correios para postar a devolução dentro desse prazo, sem uso, com etiqueta e na embalagem original. Assim que a peça chegar, devolvemos o valor pago e o custo do envio da devolução. Se a peça tiver algum defeito, fale com a gente pelo WhatsApp em até 90 dias.',
-    msg: 'Gratidão por escolher a QR! Que esta peça esteja com você nos seus momentos especiais e traga todo o seu brilho. Poste sua foto e marque @qrjeans. 💛',
+    msg: 'Gratidão por escolher a QR! Que esta peça esteja com você nos seus momentos especiais e traga todo o seu brilho. Poste sua foto e marque @espacoqr. 💛',
   };
   const CFG = { nome: 'cNome', razao: 'cRazao', doc: 'cDoc', end: 'cEnd', cidade: 'cCidade', uf: 'cUf', cep: 'cCep', fone: 'cFone', troca: 'cTroca', msg: 'cMsg' };
   let config = { ...PADRAO };
