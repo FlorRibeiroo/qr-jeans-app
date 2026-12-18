@@ -75,6 +75,9 @@
     $('fichaNome').textContent = p.nome;
     $('fichaPreco').innerHTML = p.preco == null ? 'Consulte o preço<small>A loja informa o valor pelo WhatsApp.</small>' : `${brl(p.preco)}<small>Pix ou até 12x no cartão</small>`;
     $('fichaTam').textContent = TAMANHO;
+    tamEscolhido = '';
+    $('escolheTam').hidden = !!p.esgotado;
+    $('etOpcoes').innerHTML = [...TAMANHOS.map(t => [t, t]), ['?', 'Não sei, quero ajuda']].map(([v, t]) => `<button type="button" role="radio" aria-checked="false" data-tam="${v}"${v === '?' ? ' class="ajuda"' : ''}>${t}</button>`).join('');
     $('fichaDesc').textContent = p.descricao;
     const mini = midias.length > 1 ? `<div class="miniaturas">${[
       ...p.fotos.map((f, i) => `<button type="button" data-ir="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${foto(f)}" alt=""></button>`),
@@ -103,10 +106,19 @@
     document.querySelectorAll('.miniaturas button').forEach((b, n) => b.setAttribute('aria-current', n === i));
     g.querySelectorAll('video').forEach((v, n) => { if (n + (pecaAberta ? pecaAberta.fotos.length : 0) !== i) v.pause(); });
   }, { passive: true });
+  let tamEscolhido = '';
+  $('etOpcoes').addEventListener('click', e => {
+    const b = e.target.closest('[data-tam]'); if (!b) return;
+    tamEscolhido = b.dataset.tam;
+    $('etOpcoes').querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b));
+  });
   $('fichaAcoes').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || !pecaAberta) return;
     if (b.dataset.ir) { const g = $('galeria'); g.scrollTo({ left: g.clientWidth * +b.dataset.ir, behavior: 'smooth' }); return; }
-    if (b.id === 'addSacola') { adiciona(pecaAberta.id); fecha($('ficha')); toast('Adicionado à sacola'); return; }
+    if (b.id === 'addSacola') {
+      if (!tamEscolhido) { toast('Escolha o tamanho primeiro'); $('etOpcoes').querySelector('button').focus(); $('escolheTam').classList.add('alerta'); setTimeout(() => $('escolheTam').classList.remove('alerta'), 900); return; }
+      adiciona(pecaAberta.id, tamEscolhido); fecha($('ficha')); toast('Adicionado à sacola'); return;
+    }
     if (b.id === 'ouvirPeca') {
       const p = pecaAberta;
       QRFala.fala(`${p.nome}. ${p.preco == null ? 'Preço a consultar no WhatsApp' : 'Preço: ' + brl(p.preco).replace('R$', '') + ' reais'}. ${TAMANHO.replace('·', '.')}. ${p.descricao || ''}`);
@@ -125,12 +137,13 @@
   let sacola = [];
   try { sacola = (JSON.parse(localStorage.getItem('qr-sacola')) || []).filter(i => acha(i.id)); } catch (e) {}
   const salva = () => { try { localStorage.setItem('qr-sacola', JSON.stringify(sacola)); } catch (e) {} };
-  const adiciona = id => { const i = sacola.find(x => x.id === id); i ? i.q++ : sacola.push({ id, q: 1 }); salva(); desenhaSacola(); };
+  const adiciona = (id, tam) => { const i = sacola.find(x => x.id === id && (x.tam || '') === (tam || '')); i ? i.q++ : sacola.push({ id, tam, q: 1 }); salva(); desenhaSacola(); };
+  const tamTxt = i => i.tam ? (i.tam === '?' ? 'tamanho: quero ajuda' : 'tam. ' + i.tam) : 'tamanho a combinar';
   const desenhaSacola = () => {
     $('qtd').textContent = sacola.reduce((a, i) => a + i.q, 0);
     $('itens').innerHTML = sacola.length ? sacola.map((i, n) => {
       const p = acha(i.id);
-      return `<div class="item"><img src="${foto(p.fotos[0])}" alt=""><div><strong>${esc(p.nome)}</strong><br><small>Tam. único (P/M) · ${p.preco == null ? 'preço a confirmar' : brl(p.preco)}</small></div>
+      return `<div class="item"><img src="${foto(p.fotos[0])}" alt=""><div><strong>${esc(p.nome)}</strong><br><small>${tamTxt(i).replace(/^t/, 'T')} · ${p.preco == null ? 'preço a confirmar' : brl(p.preco)}</small></div>
         <div class="qt"><button type="button" data-menos="${n}" aria-label="Diminuir">−</button><span>${i.q}</span><button type="button" data-mais="${n}" aria-label="Aumentar">+</button></div></div>`;
     }).join('') : '<p class="vazia">Sua sacola está vazia.</p>';
     $('total').textContent = brl(sacola.reduce((a, i) => a + i.q * (acha(i.id).preco || 0), 0));
@@ -264,7 +277,7 @@
       }
       if (v('cpf') && !cpfValido(v('cpf'))) { $('cpf').focus(); toast('Confira o CPF (ou deixe em branco)'); return; }
     }
-    const linhas = sacola.map(i => { const p = acha(i.id); return `• ${i.q}x ${p.nome} (tam. único P/M) · ${p.preco == null ? 'preço a confirmar' : brl(i.q * p.preco)}`; });
+    const linhas = sacola.map(i => { const p = acha(i.id); return `• ${i.q}x ${p.nome} (${tamTxt(i)}) · ${p.preco == null ? 'preço a confirmar' : brl(i.q * p.preco)}`; });
     const texto = [
       'Olá, Espaço QR! Quero fazer um pedido pelo app:', '', ...linhas, '',
       'Total: ' + $('total').textContent + (sacola.some(i => acha(i.id).preco == null) ? ' (+ peças com preço a confirmar)' : ''),
@@ -306,7 +319,7 @@
   const cabecalho = () => ({ apikey: SUPABASE.chave, ...(SUPABASE.chave.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + SUPABASE.chave }), 'Content-Type': 'application/json' });
   function salvaPedido() {
     if (!temBanco) return;
-    const itens = sacola.map(i => { const p = acha(i.id); return { id: p.id, nome: p.nome, q: i.q, preco: p.preco }; });
+    const itens = sacola.map(i => { const p = acha(i.id); return { id: p.id, nome: p.nome, tam: i.tam || '', q: i.q, preco: p.preco }; });
     const pedido = {
       cliente: $('nome').value.trim(), itens, total: valorPecas(),
       entrega: $('entrega').value, cep: correios() ? $('cep').value : '', endereco: correios() ? enderecoTexto() + (v('cpf') ? ' · CPF ' + v('cpf') : '') : '',

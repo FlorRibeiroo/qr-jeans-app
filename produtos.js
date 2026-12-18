@@ -274,5 +274,6 @@ const PRODUTOS = [
   },
 ];
 
-/* Texto que aparece em todas as peças sobre o tamanho. */
-const TAMANHO = 'Tamanho único · veste P e M';
+/* Tamanhos que a cliente pode escolher em cada peça, e o aviso que aparece embaixo do preço. */
+const TAMANHOS = ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3', 'G4'];
+const TAMANHO = 'Do P ao G4 · os tamanhos disponíveis mudam conforme o modelo. A loja confirma no WhatsApp.';

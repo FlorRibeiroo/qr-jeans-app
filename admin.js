@@ -266,7 +266,7 @@
         <div><div class="quem">${esc(p.cliente || 'Cliente')} · ${p.origem === 'loja' ? 'Loja física' : 'App'}</div>
           <div class="quando">${new Date(p.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${esc(p.pagamento)}${p.entrega ? ' · ' + esc(p.entrega) : ''}</div></div>
         <div class="val">${brl(p.total)}</div>
-        <div class="itens">${(p.itens || []).map(i => `${Number(i.q) || 1}x ${esc(i.nome || i.id)}${i.preco == null && p.origem === 'app' ? ' (preço a confirmar)' : ''}`).join(' · ')}</div>
+        <div class="itens">${(p.itens || []).map(i => `${Number(i.q) || 1}x ${esc(i.nome || i.id)}${i.tam ? ' (' + (i.tam === '?' ? 'tam. a combinar' : 'tam. ' + esc(i.tam)) + ')' : ''}${i.preco == null && p.origem === 'app' ? ' (preço a confirmar)' : ''}`).join(' · ')}</div>
         ${p.cep || p.endereco ? `<div class="det" style="grid-column:1/-1">📦 ${esc(p.endereco)} · CEP ${esc(p.cep)}</div>` : ''}
         <div class="acoes-ped">
           <button type="button" class="mini" data-nota="${p.id}">🧾 Imprimir notinha</button>
@@ -376,7 +376,7 @@
     const c = config;
     const num = p.numero ? String(p.numero).padStart(4, '0') : p.id.slice(0, 6).toUpperCase();
     const data = new Date(p.criado_em).toLocaleDateString('pt-BR');
-    const itens = (p.itens || []).map(i => ({ nome: i.nome || i.id, q: Number(i.q) || 1, preco: i.preco }));
+    const itens = (p.itens || []).map(i => ({ nome: i.nome || i.id, tam: i.tam || '', q: Number(i.q) || 1, preco: i.preco }));
     const soma = itens.reduce((a, i) => a + (i.preco != null ? i.preco * i.q : 0), 0);
     const totalPecas = Number(p.total) || soma;
     const frete = Number(p.frete) || 0;
@@ -410,7 +410,7 @@
         <div class="caixa"><b>Entrega</b><br>${esc(p.entrega || 'Retirada na loja')}${endSemCpf ? '<br>' + esc(endSemCpf) + (p.cep ? ' · CEP ' + esc(p.cep) : '') : ''}</div></div>
         <h2>Peças</h2>
         <table><thead><tr><th>Peça</th><th class="v">Qtd.</th><th class="v">Valor un.</th><th class="v">Subtotal</th></tr></thead><tbody>
-        ${itens.map(i => `<tr><td>${esc(i.nome)}<br><small>Tamanho único (P/M)</small></td><td class="v">${i.q}</td><td class="v">${i.preco != null ? brl(i.preco) : '—'}</td><td class="v">${i.preco != null ? brl(i.preco * i.q) : '—'}</td></tr>`).join('')}
+        ${itens.map(i => `<tr><td>${esc(i.nome)}${i.tam ? `<br><small>${i.tam === '?' ? 'Tamanho a combinar' : 'Tamanho ' + esc(i.tam)}</small>` : ''}</td><td class="v">${i.q}</td><td class="v">${i.preco != null ? brl(i.preco) : '—'}</td><td class="v">${i.preco != null ? brl(i.preco * i.q) : '—'}</td></tr>`).join('')}
         <tr class="tot"><td colspan="3">Peças</td><td class="v">${brl(totalPecas)}</td></tr>
         ${frete ? `<tr class="tot"><td colspan="3">Frete</td><td class="v">${brl(frete)}</td></tr>` : ''}
         <tr class="tot final"><td colspan="3">Total</td><td class="v">${brl(totalPecas + frete)}</td></tr></tbody></table>
@@ -471,7 +471,7 @@
     const linhas = [['Data', 'Origem', 'Cliente', 'Peças', 'Total (R$)', 'Pagamento', 'Entrega', 'CEP', 'Endereço', 'Observações', 'Situação']];
     pedidosMes.forEach(p => linhas.push([
       new Date(p.criado_em).toLocaleString('pt-BR'), p.origem === 'loja' ? 'Loja física' : 'App', p.cliente,
-      (p.itens || []).map(i => `${i.q || 1}x ${i.nome || i.id}`).join(' + '), Number(p.total).toFixed(2).replace('.', ','),
+      (p.itens || []).map(i => `${i.q || 1}x ${i.nome || i.id}${i.tam ? ' (' + i.tam + ')' : ''}`).join(' + '), Number(p.total).toFixed(2).replace('.', ','),
       p.pagamento, p.entrega, p.cep, p.endereco, p.observacoes, p.status,
     ]));
     const csv = '\ufeff' + linhas.map(l => l.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
