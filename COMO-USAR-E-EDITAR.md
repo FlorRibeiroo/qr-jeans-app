@@ -129,3 +129,9 @@ Depois de publicado, é só colocar o link na bio do Instagram.
 ## Nossa história, missão, visão e valores
 
 Os textos ficam no `index.html`, na parte `<section class="sec historia" id="historia">`. Para mudar uma frase, edite o texto entre as marcas `<p>` e `</p>` (ou `<li>` e `</li>` nos valores), salve e envie para o GitHub.
+
+## Dados de entrega (sem cadastro com senha)
+
+- A cliente digita o **CEP** e rua, bairro, cidade e estado aparecem sozinhos (serviço gratuito ViaCEP). Ela completa número e complemento. CPF é opcional e é conferido antes de enviar.
+- **"Lembrar meus dados neste aparelho"**: na próxima compra tudo já vem preenchido. O CPF nunca fica guardado no aparelho. Há um botão para apagar os dados.
+- No painel, cada pedido com entrega tem o botão **"Copiar para a etiqueta"** (nome, endereço, CEP e CPF prontos para colar). A planilha CSV agora traz endereço e observações.

@@ -158,6 +158,58 @@
   });
   $('entrega').addEventListener('change', () => { $('endWrap').hidden = !correios(); });
 
+  /* ---------- Endereço: preenche sozinho pelo CEP (ViaCEP, gratuito) ---------- */
+  const v = id => $(id).value.trim();
+  const buscaCep = async () => {
+    const d = $('cep').value.replace(/\D/g, '');
+    if (d.length !== 8 || buscaCep.ultimo === d) return;
+    buscaCep.ultimo = d;
+    $('cepStatus').textContent = 'Buscando…';
+    try {
+      const r = await fetch('https://viacep.com.br/ws/' + d + '/json/');
+      const e = await r.json();
+      if (e.erro) throw new Error();
+      if (e.logradouro) $('rua').value = e.logradouro;
+      if (e.bairro) $('bairro').value = e.bairro;
+      $('cidade').value = e.localidade || ''; $('uf').value = e.uf || '';
+      $('cepStatus').textContent = '✓ Endereço encontrado';
+      (e.logradouro ? $('numero') : $('rua')).focus();
+    } catch (err) {
+      $('cepStatus').textContent = 'Não achamos este CEP. Preencha à mão.';
+      buscaCep.ultimo = '';
+    }
+  };
+  $('cep').addEventListener('input', buscaCep);
+  $('uf').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^a-z]/gi, '').toUpperCase(); });
+  $('cpf').addEventListener('input', e => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+    e.target.value = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  });
+  const cpfValido = c => {
+    const d = c.replace(/\D/g, '');
+    if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+    const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+    return dv(9) === +d[9] && dv(10) === +d[10];
+  };
+  const enderecoTexto = () => `${v('rua')}, ${v('numero')}${v('compl') ? ' - ' + v('compl') : ''} · ${v('bairro')} · ${v('cidade')}/${v('uf')}`;
+
+  /* ---------- Lembrar dados da cliente neste aparelho (sem senha) ---------- */
+  const CAMPOS = ['nome', 'entrega', 'cep', 'rua', 'numero', 'compl', 'bairro', 'cidade', 'uf', 'pag', 'atend'];
+  try {
+    const guardado = JSON.parse(localStorage.getItem('qr-cliente') || 'null');
+    if (guardado) { CAMPOS.forEach(c => { if (guardado[c]) $(c).value = guardado[c]; }); buscaCep.ultimo = $('cep').value.replace(/\D/g, ''); $('endWrap').hidden = !correios(); }
+  } catch (e) { /* ignora */ }
+  const lembraDados = () => {
+    if ($('lembrar').checked) localStorage.setItem('qr-cliente', JSON.stringify(Object.fromEntries(CAMPOS.map(c => [c, $(c).value]))));
+    else localStorage.removeItem('qr-cliente');
+  };
+  $('esquecer').addEventListener('click', () => {
+    localStorage.removeItem('qr-cliente');
+    CAMPOS.concat('cpf', 'obs').forEach(c => { if ($(c).tagName !== 'SELECT') $(c).value = ''; });
+    $('cepStatus').textContent = ''; buscaCep.ultimo = '';
+    toast('Seus dados foram apagados deste aparelho');
+  });
+
   /* ---------- Pix (código "copia e cola" no padrão do Banco Central) ---------- */
   const limpa = (t, max) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]/g, '').toUpperCase().slice(0, max);
   const campo = (id, v) => id + String(v.length).padStart(2, '0') + v;
@@ -206,19 +258,25 @@
     if (!sacola.length) { toast('Sua sacola está vazia'); return; }
     if (!$('nome').value.trim()) { $('nome').focus(); toast('Coloque seu nome'); return; }
     if (correios() && $('cep').value.replace(/\D/g, '').length !== 8) { $('cep').focus(); toast('Coloque seu CEP'); return; }
-    if (correios() && !$('end').value.trim()) { $('end').focus(); toast('Coloque o endereço'); return; }
+    if (correios()) {
+      for (const [c, t] of [['rua', 'Coloque a rua'], ['numero', 'Coloque o número (ou S/N)'], ['bairro', 'Coloque o bairro'], ['cidade', 'Coloque a cidade'], ['uf', 'Coloque o estado (ex.: PE)']]) {
+        if (!v(c)) { $(c).focus(); toast(t); return; }
+      }
+      if (v('cpf') && !cpfValido(v('cpf'))) { $('cpf').focus(); toast('Confira o CPF (ou deixe em branco)'); return; }
+    }
     const linhas = sacola.map(i => { const p = acha(i.id); return `• ${i.q}x ${p.nome} (tam. único P/M) · ${p.preco == null ? 'preço a confirmar' : brl(i.q * p.preco)}`; });
     const texto = [
       'Olá, QR Jeans! Quero fazer um pedido pelo app:', '', ...linhas, '',
       'Total: ' + $('total').textContent + (sacola.some(i => acha(i.id).preco == null) ? ' (+ peças com preço a confirmar)' : ''),
       'Nome: ' + $('nome').value.trim(),
-      'Receber: ' + $('entrega').value + (correios() ? ' · CEP ' + $('cep').value + ' · ' + $('end').value.trim() : ''),
+      'Receber: ' + $('entrega').value + (correios() ? '\nEndereço: ' + enderecoTexto() + ' · CEP ' + $('cep').value + (v('cpf') ? '\nCPF: ' + v('cpf') : '') : ''),
       correios() ? 'Frete: aguardo o valor dos Correios.' : null,
       'Pagamento: ' + $('pag').value + (($('pag').value === 'Pix' && temPix()) || ($('pag').value.startsWith('Cartão') && !$('linkCartao').hidden) ? ' (vou enviar o comprovante)' : ''),
       $('atend').value !== 'Tanto faz' ? 'Atendimento: ' + $('atend').value : null,
       $('obs').value.trim() ? 'Obs.: ' + $('obs').value.trim() : null,
     ].filter(l => l !== null).join('\n');
     salvaPedido();
+    lembraDados();
     window.open(zap(texto), '_blank', 'noopener');
   });
   desenhaSacola();
@@ -251,7 +309,7 @@
     const itens = sacola.map(i => { const p = acha(i.id); return { id: p.id, nome: p.nome, q: i.q, preco: p.preco }; });
     const pedido = {
       cliente: $('nome').value.trim(), itens, total: valorPecas(),
-      entrega: $('entrega').value, cep: correios() ? $('cep').value : '', endereco: correios() ? $('end').value.trim() : '',
+      entrega: $('entrega').value, cep: correios() ? $('cep').value : '', endereco: correios() ? enderecoTexto() + (v('cpf') ? ' · CPF ' + v('cpf') : '') : '',
       pagamento: $('pag').value, observacoes: [$('atend').value !== 'Tanto faz' ? 'Atendimento: ' + $('atend').value : '', $('obs').value.trim()].filter(Boolean).join(' · '),
     };
     // keepalive: o pedido é salvo mesmo enquanto o WhatsApp abre

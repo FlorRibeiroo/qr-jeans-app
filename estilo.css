@@ -270,3 +270,16 @@ body:has(dialog[open]) .zap-flutua{display:none}
 
 @media (prefers-reduced-motion:reduce){.btn,.peca,.zap-flutua,.filtros button{transition:none}.btn:hover,.peca:hover{transform:none}}
 html.alto-contraste .hero h1 em{color:#ffeb3b !important;-webkit-text-fill-color:#ffeb3b}
+
+/* Endereço na sacola */
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dupla.cidade-uf{grid-template-columns:1fr 84px}
+.cep-linha{display:flex;align-items:center;gap:10px}
+.cep-linha input{flex:1}
+.cep-status{font-size:13px;font-weight:600;color:var(--verde);flex:none;max-width:50%}
+.sacola label small{font-weight:400;color:var(--suave)}
+.sacola label.lembrar{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:16px;cursor:pointer}
+.sacola label.lembrar input{width:22px;height:22px;flex:none;accent-color:var(--dourado);margin:2px 0 0}
+.privacidade{line-height:1.5}
+.link-bt{background:none;border:0;padding:0;font:inherit;color:var(--dourado);text-decoration:underline;cursor:pointer}
+.sacola input:focus,.sacola select:focus,.sacola textarea:focus{border-color:var(--dourado);outline:none;box-shadow:0 0 0 3px rgba(176,138,62,.25)}

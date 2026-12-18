@@ -266,7 +266,7 @@
           <div class="quando">${new Date(p.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${esc(p.pagamento)}${p.entrega ? ' · ' + esc(p.entrega) : ''}</div></div>
         <div class="val">${brl(p.total)}</div>
         <div class="itens">${(p.itens || []).map(i => `${Number(i.q) || 1}x ${esc(i.nome || i.id)}${i.preco == null && p.origem === 'app' ? ' (preço a confirmar)' : ''}`).join(' · ')}</div>
-        ${p.cep || p.endereco ? `<div class="det" style="grid-column:1/-1">CEP ${esc(p.cep)} · ${esc(p.endereco)}</div>` : ''}
+        ${p.cep || p.endereco ? `<div class="det" style="grid-column:1/-1">📦 ${esc(p.endereco)} · CEP ${esc(p.cep)} <button type="button" class="mini" data-etiqueta="${p.id}">Copiar para a etiqueta</button></div>` : ''}
         ${p.observacoes ? `<div class="det" style="grid-column:1/-1">Obs.: ${esc(p.observacoes)}</div>` : ''}
         <select data-ped="${p.id}" aria-label="Situação do pedido">
           ${[['novo', 'Novo · esperando pagamento'], ['pago', 'Pago'], ['enviado', 'Enviado'], ['entregue', 'Entregue'], ['cancelado', 'Cancelado']].map(([v, t]) => `<option value="${v}"${p.status === v ? ' selected' : ''}>${t}</option>`).join('')}
@@ -274,6 +274,12 @@
       </div>`).join('') : '<p class="vazio">Nenhum pedido neste mês ainda.</p>';
   };
   $('mes').addEventListener('change', carregaVendas);
+  $('listaPedidos').addEventListener('click', async e => {
+    const b = e.target.closest('[data-etiqueta]'); if (!b) return;
+    const p = pedidosMes.find(x => x.id === b.dataset.etiqueta);
+    const texto = `${p.cliente}\n${String(p.endereco).split(' · CPF ')[0].replace(/ · /g, '\n')}\nCEP ${p.cep}${String(p.endereco).includes(' · CPF ') ? '\nCPF ' + String(p.endereco).split(' · CPF ')[1] : ''}`;
+    try { await navigator.clipboard.writeText(texto); toast('Endereço copiado. É só colar na etiqueta.'); } catch (err) { prompt('Copie o endereço:', texto); }
+  });
   $('listaPedidos').addEventListener('change', async e => {
     const s = e.target.closest('select[data-ped]'); if (!s) return;
     const p = pedidosMes.find(x => x.id === s.dataset.ped);
@@ -316,11 +322,11 @@
 
   // Planilha do mês (abre no Excel ou no Google Planilhas)
   $('baixarCsv').addEventListener('click', () => {
-    const linhas = [['Data', 'Origem', 'Cliente', 'Peças', 'Total (R$)', 'Pagamento', 'Entrega', 'CEP', 'Situação']];
+    const linhas = [['Data', 'Origem', 'Cliente', 'Peças', 'Total (R$)', 'Pagamento', 'Entrega', 'CEP', 'Endereço', 'Observações', 'Situação']];
     pedidosMes.forEach(p => linhas.push([
       new Date(p.criado_em).toLocaleString('pt-BR'), p.origem === 'loja' ? 'Loja física' : 'App', p.cliente,
       (p.itens || []).map(i => `${i.q || 1}x ${i.nome || i.id}`).join(' + '), Number(p.total).toFixed(2).replace('.', ','),
-      p.pagamento, p.entrega, p.cep, p.status,
+      p.pagamento, p.entrega, p.cep, p.endereco, p.observacoes, p.status,
     ]));
     const csv = '\ufeff' + linhas.map(l => l.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
