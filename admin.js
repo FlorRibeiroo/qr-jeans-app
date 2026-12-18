@@ -69,9 +69,9 @@
     } catch (err) { $('msgEntrar').className = 'msg'; $('msgEntrar').textContent = err.message; }
   });
 
-  // Link do e-mail de "esqueci a senha" volta com o acesso no endereço
+  // Link do e-mail (convite do primeiro acesso ou "esqueci a senha") volta com o acesso no endereço
   const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('type') === 'recovery' && h.get('access_token')) {
+  if (['recovery', 'invite', 'signup', 'magiclink'].includes(h.get('type')) && h.get('access_token')) {
     guardaSessao({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_at: Number(h.get('expires_at')) || 0 });
     history.replaceState(null, '', location.pathname);
     mostra('telaNovaSenha');

@@ -9,6 +9,6 @@
    Enquanto estiver vazio, o app usa as peças do arquivo produtos.js.
    ===================================================================== */
 const SUPABASE = {
-  url: '',    // ex.: 'https://abcdefgh.supabase.co'
-  chave: '',  // ex.: 'eyJhbGciOi...' ou 'sb_publishable_...'
+  url: 'https://cgufslggcsqmlvmrmael.supabase.co',
+  chave: 'sb_publishable_O8l4fGrNP5a0M4cVYlQH1A_iTjdU74g',
 };
