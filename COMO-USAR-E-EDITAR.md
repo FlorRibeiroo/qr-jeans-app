@@ -117,3 +117,11 @@ Depois de publicado, é só colocar o link na bio do Instagram.
 - Se os nomes das duas peças brancas antigas estão trocados.
 - O **vestido de franjas nude** está oculto: o vídeo foi gravado em outro lugar e com outra modelo. Confirme se é peça da loja antes de mostrar (`oculto: false`).
 - Logo oficial em boa qualidade (o atual tem só 240 pixels, por isso o ícone do app fica um pouco borrado).
+
+## Acessibilidade
+
+- **Botão "Aa"** (canto de baixo, à esquerda): letra maior ou menor, alto contraste (fundo preto e amarelo), destacar links e **ouvir a tela em voz alta**. A escolha fica guardada no aparelho da cliente.
+- **Libras**: o botão azul do **VLibras** (ferramenta oficial e gratuita do governo federal) aparece no canto direito. A pessoa toca nele e depois em qualquer texto para ver a tradução por um avatar.
+- **Na peça**: botão "🔊 Ouvir a descrição" lê nome, preço, tamanho e descrição.
+- **Na sacola**: "Como prefere ser atendida?" (só mensagem escrita, áudio ou ligação). A escolha vai na mensagem do WhatsApp e fica salva no pedido.
+- Para leitores de tela (TalkBack no Android, VoiceOver no iPhone): todas as fotos têm o nome da peça como descrição e os botões têm nome.

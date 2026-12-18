@@ -1,8 +1,8 @@
 /* Service worker: faz o app abrir rápido e funcionar mesmo com internet fraca.
    Sempre que mudar produtos.js, fotos ou o visual, aumente o número da VERSAO
-   (ex.: 'qr-v2' vira 'qr-v4') para as clientes receberem a novidade. */
-const VERSAO = 'qr-v4';
-const BASICOS = ['./', 'index.html', 'estilo.css', 'app.js', 'produtos.js', 'config-supabase.js', 'qrcode.js', 'manifest.webmanifest', 'img/logo.png', 'img/icone-192.png'];
+   (ex.: 'qr-v2' vira 'qr-v5') para as clientes receberem a novidade. */
+const VERSAO = 'qr-v5';
+const BASICOS = ['./', 'index.html', 'estilo.css', 'app.js', 'produtos.js', 'config-supabase.js', 'qrcode.js', 'acessibilidade.js', 'manifest.webmanifest', 'img/logo.png', 'img/icone-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(BASICOS)).then(() => self.skipWaiting()));

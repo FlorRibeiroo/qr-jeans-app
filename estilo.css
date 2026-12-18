@@ -167,3 +167,26 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .pagbox textarea{font:13px/1.4 ui-monospace,monospace;word-break:break-all;margin-bottom:10px}
 .pagbox .btn{margin-top:4px}
 .area-loja{color:#6f695f;text-decoration:none;font-size:13px}
+
+/* ---------- Acessibilidade ---------- */
+.bt-acess{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;width:52px;height:52px;border-radius:50%;border:2px solid var(--dourado2);background:var(--preto);color:#fff;font:800 18px Montserrat,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.painel-acess{border:0;border-radius:var(--raio);padding:24px;width:min(380px,92vw);max-height:calc(88vh / var(--z,1));overflow:auto;background:#fff;color:var(--tinta)}
+.painel-acess::backdrop{background:rgba(0,0,0,.5)}
+.painel-acess h2{font-size:22px;margin-bottom:6px}
+.painel-acess .fechar{position:absolute;top:10px;right:10px}
+.ac-grupo{font-weight:600;margin:16px 0 6px}
+.ac-nota{font-size:15px;color:var(--suave);margin:0 0 6px}
+.ac-linha{display:flex;gap:8px;align-items:center}
+.ac-bt,.ac-op{min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--linha);background:#fff;color:var(--tinta);font:600 16px Jost,sans-serif;cursor:pointer}
+.ac-bt{min-width:64px;font-size:20px}
+.ac-op{display:block;width:100%;margin-top:8px;text-align:left}
+.ac-linha .ac-op{margin-top:0}
+.ac-op[aria-pressed="true"]{background:var(--preto);color:#fff;border-color:var(--preto)}
+.ac-zoom{flex:1;text-align:center;font-weight:600;font-size:18px}
+html.sublinhar a,html.sublinhar button{text-decoration:underline !important;text-underline-offset:3px}
+html.alto-contraste body{background:#000 !important;color:#fff !important}
+html.alto-contraste *:not(img):not(video):not(.pixqr *):not([vw] *){background-color:#000 !important;color:#fff !important;border-color:#ffeb3b !important;box-shadow:none !important}
+html.alto-contraste a,html.alto-contraste a *{color:#ffeb3b !important}
+html.alto-contraste .btn,html.alto-contraste button,html.alto-contraste input,html.alto-contraste select,html.alto-contraste textarea{border:2px solid #ffeb3b !important}
+html.alto-contraste .pixqr{background:#fff !important;padding:8px}
+html.alto-contraste :focus-visible{outline:4px solid #00e5ff !important}

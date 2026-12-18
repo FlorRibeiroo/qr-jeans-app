@@ -86,11 +86,13 @@
       : `<button class="btn escuro" type="button" id="addSacola">Adicionar à sacola</button>
          ${LOJA.nuvemshopAtiva && p.preco != null ? `<a class="btn dourado" href="${LOJA.nuvemshopLink}/search/?q=${encodeURIComponent(p.nome)}" target="_blank" rel="noopener">Pagar no site (Pix ou cartão)</a>` : ''}
          <a class="btn verde" href="${pergunta}" target="_blank" rel="noopener">Perguntar no WhatsApp</a>`)
+      + (window.QRFala && QRFala.temVoz ? `<button class="btn claro-btn" type="button" id="ouvirPeca">🔊 Ouvir a descrição</button>` : '')
       + `<button class="btn claro-btn" type="button" id="compartilhar">Compartilhar esta peça</button>`;
     abre($('ficha'));
     history.replaceState(null, '', '#peca=' + p.id);
   };
   $('ficha').addEventListener('close', () => {
+    if (window.QRFala) QRFala.para();
     $('galeria').querySelectorAll('video').forEach(v => v.pause());
     pecaAberta = null;
     if (location.hash.startsWith('#peca=')) history.replaceState(null, '', location.pathname + location.search);
@@ -105,6 +107,11 @@
     const b = e.target.closest('button'); if (!b || !pecaAberta) return;
     if (b.dataset.ir) { const g = $('galeria'); g.scrollTo({ left: g.clientWidth * +b.dataset.ir, behavior: 'smooth' }); return; }
     if (b.id === 'addSacola') { adiciona(pecaAberta.id); fecha($('ficha')); toast('Adicionado à sacola'); return; }
+    if (b.id === 'ouvirPeca') {
+      const p = pecaAberta;
+      QRFala.fala(`${p.nome}. ${p.preco == null ? 'Preço a consultar no WhatsApp' : 'Preço: ' + brl(p.preco).replace('R$', '') + ' reais'}. ${TAMANHO.replace('·', '.')}. ${p.descricao || ''}`);
+      return;
+    }
     if (b.id === 'compartilhar') {
       const url = location.origin + location.pathname + '#peca=' + pecaAberta.id;
       try {
@@ -208,6 +215,7 @@
       'Receber: ' + $('entrega').value + (correios() ? ' · CEP ' + $('cep').value + ' · ' + $('end').value.trim() : ''),
       correios() ? 'Frete: aguardo o valor dos Correios.' : null,
       'Pagamento: ' + $('pag').value + (($('pag').value === 'Pix' && temPix()) || ($('pag').value.startsWith('Cartão') && !$('linkCartao').hidden) ? ' (vou enviar o comprovante)' : ''),
+      $('atend').value !== 'Tanto faz' ? 'Atendimento: ' + $('atend').value : null,
       $('obs').value.trim() ? 'Obs.: ' + $('obs').value.trim() : null,
     ].filter(l => l !== null).join('\n');
     salvaPedido();
@@ -244,7 +252,7 @@
     const pedido = {
       cliente: $('nome').value.trim(), itens, total: valorPecas(),
       entrega: $('entrega').value, cep: correios() ? $('cep').value : '', endereco: correios() ? $('end').value.trim() : '',
-      pagamento: $('pag').value, observacoes: $('obs').value.trim(),
+      pagamento: $('pag').value, observacoes: [$('atend').value !== 'Tanto faz' ? 'Atendimento: ' + $('atend').value : '', $('obs').value.trim()].filter(Boolean).join(' · '),
     };
     // keepalive: o pedido é salvo mesmo enquanto o WhatsApp abre
     fetch(SUPABASE.url + '/rest/v1/pedidos', { method: 'POST', keepalive: true, headers: { ...cabecalho(), Prefer: 'return=minimal' }, body: JSON.stringify(pedido) }).catch(() => {});
