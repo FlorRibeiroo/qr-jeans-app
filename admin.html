@@ -20,6 +20,7 @@
     <nav class="abas" id="abas" hidden aria-label="Seções do painel">
       <button type="button" data-aba="pecas" aria-current="page">Peças</button>
       <button type="button" data-aba="vendas">Vendas</button>
+      <button type="button" data-aba="avaliacoes">Avaliações <span class="bolinha" id="avPendentes" hidden></span></button>
       <button type="button" data-aba="loja">Notinha</button>
     </nav>
     <button class="sair" id="sair" type="button" hidden>Sair</button>
@@ -81,6 +82,13 @@
     <div class="lista-pedidos" id="listaPedidos"></div>
     <h2 class="sub-tit">Últimos 12 meses</h2>
     <div class="tabela-wrap"><table class="tabela" id="tabelaMeses"><thead><tr><th>Mês</th><th>Vendas pagas</th><th>Peças</th><th>Total</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Avaliações -->
+  <section id="telaAvaliacoes" hidden>
+    <div class="cab"><h1>Avaliações</h1></div>
+    <p class="dica">Toda avaliação nova chega aqui escondida. Só aparece na loja depois que você tocar em <b>Aprovar</b>. Você pode esconder ou apagar quando quiser.</p>
+    <div class="lista-av-adm" id="listaAvAdm"></div>
   </section>
 
   <!-- Dados da notinha -->

@@ -330,8 +330,48 @@
     } catch (e) { /* sem internet ou banco fora do ar: continua com as peças do arquivo */ }
   }
 
+  /* ---------- Avaliações e depoimentos ---------- */
+  const estrelas = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  const primeiroNome = n => String(n).trim().split(/\s+/)[0];
+  async function carregaAvaliacoes() {
+    if (!temBanco) { $('avaliacoes').hidden = true; return; }
+    try {
+      const r = await fetch(SUPABASE.url + '/rest/v1/avaliacoes?select=nome,cidade,nota,texto,peca,criado_em&aprovado=eq.true&order=criado_em.desc&limit=30', { headers: cabecalho() });
+      if (!r.ok) throw new Error(r.status);
+      const lista = await r.json();
+      if (!lista.length) { $('listaAv').innerHTML = '<p class="av-vazio">Ainda não temos avaliações por aqui. Comprou com a gente? Seja a primeira pessoa a contar como foi! 💛</p>'; return; }
+      const media = lista.reduce((a, x) => a + x.nota, 0) / lista.length;
+      $('avResumo').innerHTML = `<span class="av-media" aria-label="Nota média ${media.toFixed(1).replace('.', ',')} de 5">${estrelas(Math.round(media))}</span> <b>${media.toFixed(1).replace('.', ',')}</b> de 5 · ${lista.length} ${lista.length === 1 ? 'avaliação' : 'avaliações'}`;
+      $('listaAv').innerHTML = lista.map(a => `
+        <figure class="av">
+          <div class="av-est" aria-label="${a.nota} de 5 estrelas">${estrelas(a.nota)}</div>
+          <blockquote>${esc(a.texto)}</blockquote>
+          <figcaption><strong>${esc(primeiroNome(a.nome))}</strong>${a.cidade ? ' · ' + esc(a.cidade) : ''}${a.peca ? `<br><small>Comprou: ${esc(a.peca)}</small>` : ''}</figcaption>
+        </figure>`).join('');
+    } catch (e) { $('avaliacoes').hidden = true; }
+  }
+  $('abrirAvaliar').addEventListener('click', () => {
+    $('avPecas').innerHTML = pecas.map(p => `<option value="${esc(p.nome)}">`).join('');
+    if (!$('avNome').value && $('nome').value) $('avNome').value = $('nome').value;
+    abre($('janelaAvaliar'));
+  });
+  $('formAvaliar').addEventListener('submit', async e => {
+    e.preventDefault();
+    const nome = $('avNome').value.trim(), texto = $('avTexto').value.trim();
+    if (!nome) { $('avNome').focus(); toast('Coloque seu nome'); return; }
+    if (texto.length < 3) { $('avTexto').focus(); toast('Escreva um pouquinho sobre a sua experiência'); return; }
+    const corpo = { nome, cidade: $('avCidade').value.trim(), peca: $('avPeca').value.trim(), texto, nota: +document.querySelector('[name=nota]:checked').value };
+    try {
+      const r = await fetch(SUPABASE.url + '/rest/v1/avaliacoes', { method: 'POST', headers: { ...cabecalho(), Prefer: 'return=minimal' }, body: JSON.stringify(corpo) });
+      if (!r.ok) throw new Error(r.status);
+      fecha($('janelaAvaliar')); $('avTexto').value = '';
+      toast('Gratidão pelo carinho! Sua avaliação aparece depois que a QR conferir. 💛');
+    } catch (err) { toast('Não deu para enviar agora. Tente de novo em instantes.'); }
+  });
+
   /* ---------- Link direto para uma peça (#peca=...) ---------- */
   const doLink = () => { const m = location.hash.match(/^#peca=(.+)$/); if (m) abreFicha(decodeURIComponent(m[1])); };
   window.addEventListener('hashchange', doLink);
   carregaDoBanco().then(doLink);
+  carregaAvaliacoes();
 })();

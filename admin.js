@@ -5,7 +5,7 @@
   const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2400); };
-  const telas = ['semBanco', 'telaEntrar', 'telaNovaSenha', 'telaPecas', 'telaVendas', 'telaLoja'];
+  const telas = ['semBanco', 'telaEntrar', 'telaNovaSenha', 'telaPecas', 'telaVendas', 'telaLoja', 'telaAvaliacoes'];
   const mostra = id => telas.forEach(t => $(t).hidden = t !== id);
   const fotoUrl = f => /^https?:/.test(f) ? f : (/\//.test(f) ? f : 'img/produtos/' + f);
   const paraNumero = t => { const s = String(t || '').trim().replace(/[R$\s.]/g, '').replace(',', '.'); return s === '' ? null : Number(s); };
@@ -86,13 +86,14 @@
     const eu = await api('/rest/v1/administradoras?select=nome');
     if (!eu || !eu.length) { guardaSessao(null); mostra('telaEntrar'); $('msgEntrar').className = 'msg'; $('msgEntrar').textContent = 'Este login não tem acesso ao painel.'; return; }
     $('abas').hidden = false; $('sair').hidden = false;
+    contaPendentes();
     vaiPara('pecas');
   };
 
   /* ---------- Abas ---------- */
   const vaiPara = aba => {
     $('abas').querySelectorAll('button').forEach(b => b.dataset.aba === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-    if (aba === 'pecas') { mostra('telaPecas'); carregaPecas(); } else if (aba === 'loja') { mostra('telaLoja'); carregaConfig(); } else { mostra('telaVendas'); carregaVendas(); }
+    if (aba === 'pecas') { mostra('telaPecas'); carregaPecas(); } else if (aba === 'loja') { mostra('telaLoja'); carregaConfig(); } else if (aba === 'avaliacoes') { mostra('telaAvaliacoes'); carregaAvaliacoes(); } else { mostra('telaVendas'); carregaVendas(); }
   };
   $('abas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) vaiPara(b.dataset.aba); });
 
@@ -300,6 +301,45 @@
     catch (err) { toast(err.message); s.value = p.status; }
   });
 
+
+  /* ---------- Avaliações: aprovar, esconder, apagar ---------- */
+  let avaliacoes = [];
+  const contaPendentes = async () => {
+    try {
+      const p = await api('/rest/v1/avaliacoes?select=id&aprovado=eq.false');
+      $('avPendentes').hidden = !p.length; $('avPendentes').textContent = p.length;
+    } catch (e) { /* tabela ainda não criada */ }
+  };
+  const carregaAvaliacoes = async () => {
+    try { avaliacoes = await api('/rest/v1/avaliacoes?select=*&order=aprovado.asc,criado_em.desc'); }
+    catch (e) { $('listaAvAdm').innerHTML = '<p class="vazio">Não deu para carregar as avaliações.</p>'; return; }
+    $('avPendentes').hidden = !avaliacoes.some(a => !a.aprovado); $('avPendentes').textContent = avaliacoes.filter(a => !a.aprovado).length;
+    $('listaAvAdm').innerHTML = avaliacoes.length ? avaliacoes.map(a => `
+      <div class="av-adm ${a.aprovado ? 'ok' : 'nova'}">
+        <div class="av-topo"><span class="av-est">${'★'.repeat(a.nota)}${'☆'.repeat(5 - a.nota)}</span><span class="tg ${a.aprovado ? '' : 'sem'}">${a.aprovado ? 'Aparece na loja' : 'Esperando aprovação'}</span></div>
+        <p class="av-txt">${esc(a.texto)}</p>
+        <p class="av-quem"><b>${esc(a.nome)}</b>${a.cidade ? ' · ' + esc(a.cidade) : ''}${a.peca ? ' · ' + esc(a.peca) : ''} · ${new Date(a.criado_em).toLocaleDateString('pt-BR')}</p>
+        <div class="av-acoes">
+          ${a.aprovado ? `<button type="button" class="btn claro-btn" data-av-esconde="${a.id}">Esconder da loja</button>` : `<button type="button" class="btn verde" data-av-aprova="${a.id}">✓ Aprovar</button>`}
+          <button type="button" class="btn claro-btn" data-av-apaga="${a.id}">Apagar</button>
+        </div>
+      </div>`).join('') : '<p class="vazio">Nenhuma avaliação ainda. Quando alguém avaliar pela loja, aparece aqui.</p>';
+  };
+  $('listaAvAdm').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.avAprova || b.dataset.avEsconde || b.dataset.avApaga; if (!id) return;
+    try {
+      if (b.dataset.avApaga) {
+        if (!confirm('Apagar esta avaliação para sempre?')) return;
+        await api('/rest/v1/avaliacoes?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+        toast('Avaliação apagada');
+      } else {
+        await api('/rest/v1/avaliacoes?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ aprovado: !!b.dataset.avAprova }) });
+        toast(b.dataset.avAprova ? 'Aprovada! Já aparece na loja.' : 'Escondida da loja');
+      }
+      carregaAvaliacoes();
+    } catch (err) { toast(err.message); }
+  });
 
   /* ---------- Dados da notinha (tabela loja_config) ---------- */
   const PADRAO = {

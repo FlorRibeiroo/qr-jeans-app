@@ -286,3 +286,26 @@ html.alto-contraste .hero h1 em{color:#ffeb3b !important;-webkit-text-fill-color
 .trocas{margin-top:26px;border:1px solid var(--linha);border-radius:var(--raio);padding:4px 18px;background:var(--creme)}
 .trocas summary{cursor:pointer;font:700 17px Montserrat,sans-serif;padding:14px 0;min-height:48px}
 .trocas p{margin:0 0 16px;color:var(--suave);text-align:justify;hyphens:auto}
+
+/* Avaliações */
+.avaliacoes{background:#fff}
+.cab-av{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.cab-av .sub{margin:0}
+.av-media{color:var(--dourado);letter-spacing:2px;font-size:18px}
+.lista-av{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.av{margin:0;background:var(--creme);border-radius:var(--raio);padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 10px rgba(15,15,16,.05)}
+.av-est{color:var(--dourado);font-size:20px;letter-spacing:2px}
+.av blockquote{margin:0;text-align:justify;hyphens:auto;line-height:1.6}
+.av figcaption{color:var(--suave);font-size:14px;margin-top:auto}.av figcaption strong{color:var(--tinta)}
+.av-vazio{grid-column:1/-1;text-align:center;color:var(--suave);padding:22px;border:1px dashed var(--linha);border-radius:var(--raio)}
+.avaliar label{display:block;font-weight:600;margin:12px 0 6px}
+.avaliar label small{font-weight:400;color:var(--suave)}
+.avaliar input:not([type=radio]),.avaliar textarea{width:100%;font:16px Jost,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--creme)}
+.estrelas{border:0;padding:0;margin:0;display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px}
+.estrelas legend{font-weight:600;margin:12px 0 4px;padding:0}
+.estrelas input{position:absolute;opacity:0;width:1px;height:1px}
+.estrelas label{font-size:38px;line-height:1;color:#d8d2c6;cursor:pointer;margin:0;padding:2px;transition:transform .15s,color .15s}
+.estrelas label:hover,.estrelas label:hover~label,.estrelas input:checked~label{color:var(--dourado)}
+.estrelas label:active{transform:scale(.88)}
+.estrelas input:focus-visible+label{outline:3px solid var(--dourado2);border-radius:6px}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

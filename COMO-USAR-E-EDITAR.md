@@ -141,3 +141,9 @@ Os textos ficam no `index.html`, na parte `<section class="sec historia" id="his
 - Aba **Notinha** do painel: nome, razão social, CNPJ, endereço, política de troca e mensagem. Preencha uma vez e salve (rode antes o arquivo `supabase/4-dados-da-notinha.sql`, já rodado em 18/12/2026).
 - Em **Vendas**, cada pedido tem **🧾 Imprimir notinha** (recibo para ir dentro do pacote) e, se for pelos Correios, **📄 Declaração dos Correios** (já preenchida, é só imprimir, pesar e assinar). Os dois abrem uma página com o botão "Imprimir ou salvar PDF".
 - A notinha é um recibo de venda, não é nota fiscal.
+
+## Avaliações e depoimentos
+
+- Na loja, a seção **"Quem veste QR"** tem o botão **"★ Deixar minha avaliação"** (estrelas, nome, cidade, peça e depoimento).
+- Toda avaliação chega **escondida**. No painel, aba **Avaliações** (com uma bolinha vermelha quando há novas), toque em **Aprovar** para aparecer na loja, ou em **Esconder** / **Apagar**.
+- Na loja aparece só o primeiro nome. Tabela criada pelo arquivo `supabase/5-avaliacoes.sql` (já rodado em 18/12/2026).
